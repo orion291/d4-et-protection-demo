@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230F2B25'/%3E%3Cpath d='M36 8 18 36h12l-4 20 20-30H34z' fill='%23E25324'/%3E%3C/svg%3E">
+<title>D4+｜5 V 低压直流负载电热联测与分级保护 · 组会汇报</title>
+<meta name="description" content="面向 5 V 低压直流负载的电热联测与分级保护装置：10 章组会汇报 + 可交互桌面样机模型（仿真演示，非实测记录）。">
+<style>
+/* ============================================================
+   D4+ 组会汇报页 · 实验室工作台 × 工业仪器面板
+   纸感底 / 深青世界 / 安全橙信号 / 编辑式衬线标题
+   ============================================================ */
+:root{
+  --paper:#F2EDE3;
+  --paper-2:#E8E1D3;
+  --paper-3:#D8CEBA;
+  --ink:#152622;
+  --ink-soft:#3E514B;
+  --muted:#65716A;
+  --line:rgba(21,38,34,.16);
+  --line-strong:rgba(21,38,34,.34);
+  --world:#0D211D;
+  --world-2:#143B34;
+  --world-3:#1C5349;
+  --teal:#2F7668;
+  --signal:#E25324;
+  --signal-soft:#F3B59E;
+  --trip:#B3261E;
+  --cream:#F7F2E8;
+  --cream-dim:rgba(247,242,232,.66);
+  --cream-line:rgba(247,242,232,.16);
+  --serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  --gap:clamp(20px,4.2vw,68px);
+  --r-shell:2px;
+  --r-card:2px;
+  --r-control:8px;
+  --r-pill:999px;
+  --shadow-card:0 1px 2px rgba(21,38,34,.06),0 14px 30px -18px rgba(21,38,34,.26),0 44px 80px -52px rgba(21,38,34,.34);
+  --shadow-panel:0 2px 4px rgba(4,12,10,.24),0 22px 50px -24px rgba(4,12,10,.55),0 60px 120px -54px rgba(4,12,10,.6);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.74;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(1200px 700px at 80% -10%,rgba(255,255,255,.55),transparent 60%),
+  radial-gradient(900px 500px at -10% 40%,rgba(20,59,52,.06),transparent 65%);}
+::selection{background:var(--signal);color:#fff}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+h1,h2,h3,h4,p,figure,ul,ol{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:64px;z-index:100;display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(11,29,25,.93);backdrop-filter:blur(16px) saturate(1.25);border-bottom:1px solid rgba(247,242,232,.1);color:var(--cream)}
+.brand{display:flex;align-items:baseline;gap:9px;white-space:nowrap;text-decoration:none;flex:0 0 auto}
+.brand b{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.02em}
+.brand span{font-size:10px;letter-spacing:.16em;color:rgba(247,242,232,.52);text-transform:uppercase}
+.chapter-nav{display:flex;align-items:center;gap:1px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:center}
+.chapter-nav::-webkit-scrollbar{display:none}
+.chapter-nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 9px;border-radius:var(--r-pill);font-size:12px;line-height:1;color:rgba(247,242,232,.62);transition:color .2s,background .2s}
+.chapter-nav button b{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.02em;color:rgba(247,242,232,.38);transition:color .2s}
+.chapter-nav button:hover{color:var(--cream);background:rgba(255,255,255,.07)}
+.chapter-nav button.is-active{color:var(--cream);background:rgba(255,255,255,.1)}
+.chapter-nav button.is-active b{color:var(--signal)}
+.top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:11px 20px;border-radius:var(--r-pill);border:1px solid transparent;font-size:14px;font-weight:600;line-height:1.1;text-decoration:none;transition:transform .2s var(--ease),background .2s,color .2s,border-color .2s,opacity .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn-signal{background:var(--signal);color:#FFF8F1}
+.btn-signal:hover{background:#F06432}
+.btn-paper{background:var(--paper);color:var(--ink)}
+.btn-dark{background:var(--ink);color:var(--cream)}
+.btn-outline-light{border-color:rgba(247,242,232,.3);color:var(--cream)}
+.btn-outline-light:hover{border-color:var(--signal);color:#fff}
+.btn-outline-dark{border-color:var(--line-strong);color:var(--ink)}
+.btn-outline-dark:hover{border-color:var(--ink);background:rgba(21,38,34,.05)}
+.btn-small{min-height:34px;padding:8px 14px;font-size:12.5px}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.bench-swipe-tip{display:none}
+.link-light{font-size:12px;color:var(--signal-soft);text-decoration:underline;text-underline-offset:3px;padding:4px}
+.link-dark{font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:4px}
+.top-btn{padding:9px 15px;min-height:36px;font-size:12.5px}
+
+[hidden]{display:none !important}
+.present-bar[hidden]{display:none}
+/* ---------- presentation bar ---------- */
+.present-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 18px;border-radius:var(--r-pill);background:rgba(11,29,25,.95);color:var(--cream);box-shadow:var(--shadow-panel);backdrop-filter:blur(12px);max-width:calc(100vw - 24px)}
+.present-bar[hidden]{display:none}
+.present-bar .pg{font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:rgba(247,242,232,.68);white-space:nowrap}
+.present-bar .pg b{color:var(--cream);font-weight:600}
+.present-bar button{padding:8px 13px;border-radius:var(--r-pill);border:1px solid rgba(247,242,232,.18);font-size:12px;line-height:1;white-space:nowrap}
+.present-bar button:hover:not(:disabled){border-color:var(--signal);color:#fff}
+.present-bar button:disabled{opacity:.32}
+body.presenting .slide[hidden]{display:none !important}
+body.presenting .appendix,body.presenting footer{display:none !important}
+body.presenting main{padding-bottom:96px}
+body.presenting .chapter{padding-top:calc(64px + clamp(34px,5vw,72px))}
+
+/* ---------- common chapter frame ---------- */
+main{display:block}
+.slide{position:relative}
+.chapter{padding:clamp(72px,8vw,118px) 0 clamp(62px,8vw,112px);border-top:1px solid var(--line)}
+.chapter-wrap{max-width:1440px;margin:0 auto;padding-inline:var(--gap)}
+.chapter.dark{background:var(--world);color:var(--cream);border-top-color:transparent}
+.chapter.dark .ch-claim{color:rgba(247,242,232,.72);border-left-color:var(--signal)}
+.chapter.dark .ch-num{color:rgba(247,242,232,.5)}
+.chapter.tint{background:var(--paper-2)}
+.ch-head{display:grid;grid-template-columns:110px minmax(0,1.15fr) minmax(220px,.55fr);gap:clamp(18px,3vw,48px);align-items:end;margin-bottom:clamp(34px,4.6vw,66px)}
+.ch-num{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--muted);padding-bottom:12px}
+.ch-num b{display:block;font-family:var(--serif);font-size:clamp(44px,4.6vw,76px);line-height:.9;font-weight:700;color:var(--signal);letter-spacing:-.02em;margin-bottom:8px}
+.ch-title{font-family:var(--serif);font-size:clamp(38px,4.7vw,70px);line-height:1.04;font-weight:700;letter-spacing:.01em}
+.ch-title small{display:block;font-family:var(--sans);font-size:clamp(13px,1.15vw,16px);font-weight:500;line-height:1.5;letter-spacing:.06em;color:var(--muted);margin-top:12px}
+.ch-claim{font-family:var(--serif);font-size:clamp(17px,1.55vw,23px);line-height:1.55;color:var(--ink-soft);border-left:2px solid var(--signal);padding-left:18px;padding-bottom:6px}
+.prose p{max-width:64ch;color:var(--ink-soft);margin-bottom:1.05em}
+.prose p:last-child{margin-bottom:0}
+.prose strong{color:var(--ink);font-weight:700}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.chapter.dark .eyebrow{color:rgba(247,242,232,.52)}
+.ch-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:clamp(36px,5vw,64px);padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.chapter.dark .ch-foot{border-top-color:var(--cream-line)}
+.ch-foot .foot-label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.chapter.dark .ch-foot .foot-label{color:rgba(247,242,232,.45)}
+.ch-foot-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ch-foot .btn-outline-dark{color:var(--ink)}
+.chapter.dark .ch-foot .btn-outline-dark{border-color:rgba(247,242,232,.26);color:var(--cream)}
+.chapter.dark .ch-foot .btn-outline-dark:hover{border-color:var(--signal)}
+
+/* ---------- cover ---------- */
+.cover{min-height:100svh;display:flex;align-items:center;overflow:hidden;background:#0B1B18;color:var(--cream);padding:104px var(--gap) 42px}
+.cover-bg{position:absolute;inset:0;z-index:0}
+.cover-bg img{width:100%;height:100%;object-fit:cover;object-position:center 58%;opacity:.56;filter:saturate(.82) contrast(1.05)}
+.cover-bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(8,23,20,.96) 0%,rgba(8,23,20,.86) 36%,rgba(8,23,20,.46) 66%,rgba(8,23,20,.78) 100%),
+  linear-gradient(180deg,rgba(8,23,20,.7) 0%,transparent 24%,transparent 72%,rgba(8,23,20,.92) 100%);}
+.cover::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(247,242,232,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(247,242,232,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,transparent,black 30%,black 70%,transparent)}
+.cover-inner{position:relative;z-index:2;width:100%;max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(340px,.78fr);gap:clamp(28px,5vw,80px);align-items:center}
+.cover-kicker{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:24px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(247,242,232,.64);text-transform:uppercase}
+.cover-kicker i{display:inline-block;width:28px;height:1px;background:var(--signal);font-style:normal}
+.cover h1{font-family:var(--serif);font-weight:700;font-size:clamp(52px,6.5vw,108px);line-height:1.04;letter-spacing:.005em;color:#FBF5E9;max-width:10.5em;text-wrap:balance;animation:riseIn 1.1s var(--ease) both}
+.cover h1 .h1-pre{display:block;font-family:var(--mono);font-size:clamp(12px,.95vw,14px);font-weight:400;letter-spacing:.16em;color:var(--signal-soft);margin-bottom:20px;text-transform:uppercase}
+.cover h1 .h1-em{color:var(--signal)}
+.cover-lead{max-width:48ch;margin-top:26px;color:rgba(247,242,232,.75);font-size:clamp(15px,1.2vw,17px);line-height:1.8;animation:riseIn 1.1s .12s var(--ease) both}
+.cover-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:32px;animation:riseIn 1.1s .22s var(--ease) both}
+.cover-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:30px;font-size:12px;color:rgba(247,242,232,.52)}
+.cover-meta b{color:rgba(247,242,232,.78);font-weight:500}
+.cover-panel{position:relative;padding:24px;border:1px solid rgba(247,242,232,.16);border-radius:var(--r-shell);background:linear-gradient(160deg,rgba(19,49,43,.82),rgba(9,27,23,.72));box-shadow:var(--shadow-panel);backdrop-filter:blur(12px);animation:riseIn 1.1s .18s var(--ease) both}
+.cover-panel::before{content:"";position:absolute;left:0;top:0;width:5px;height:64px;background:var(--signal)}
+.panel-meta{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:rgba(247,242,232,.5);text-transform:uppercase}
+.panel-readout{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:22px 0 4px;padding-bottom:18px;border-bottom:1px solid rgba(247,242,232,.13)}
+.panel-readout b{font-family:var(--serif);font-size:clamp(54px,5.4vw,84px);line-height:.85;font-weight:700;color:#FBF5E9;letter-spacing:-.02em}
+.panel-readout b small{font-family:var(--mono);font-size:.22em;letter-spacing:.04em;color:var(--signal);margin-left:6px;vertical-align:baseline}
+.panel-readout span{max-width:10em;text-align:right;font-size:12px;line-height:1.6;color:rgba(247,242,232,.58)}
+.cover-circuit{width:100%;height:auto;display:block;margin:14px 0 8px;overflow:visible}
+.cover-circuit .cc-line{fill:none;stroke:rgba(247,242,232,.32);stroke-width:1.4}
+.cover-circuit .cc-flow{fill:none;stroke:var(--signal);stroke-width:2.4;stroke-dasharray:5 9;stroke-linecap:round;animation:flowLine 1.5s linear infinite}
+.cover-circuit .cc-node{fill:#102E28;stroke:rgba(247,242,232,.35)}
+.cover-circuit .cc-node.hot{stroke:var(--signal)}
+.cover-circuit text{font-family:var(--sans);font-size:11px;fill:rgba(247,242,232,.74)}
+.cover-circuit .cc-small{font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;fill:rgba(247,242,232,.44)}
+.cover-facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(247,242,232,.13);margin-top:8px}
+.cover-facts div{padding:14px 12px 0 0}
+.cover-facts div+div{padding-left:14px;border-left:1px solid rgba(247,242,232,.11)}
+.cover-facts small{display:block;font-size:10px;letter-spacing:.08em;color:rgba(247,242,232,.42);margin-bottom:5px}
+.cover-facts b{font-family:var(--serif);font-size:15px;font-weight:600;color:rgba(247,242,232,.92);line-height:1.4}
+.cover-toc{position:absolute;z-index:3;left:var(--gap);right:var(--gap);bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1440px;margin:auto;pointer-events:none}
+.cover-toc span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:rgba(247,242,232,.35)}
+.cover-toc-links{display:flex;gap:4px;overflow-x:auto;pointer-events:auto;scrollbar-width:none;max-width:62vw}
+.cover-toc-links::-webkit-scrollbar{display:none}
+.cover-toc-links button{flex:0 0 auto;padding:6px 8px;font-family:var(--mono);font-size:10px;color:rgba(247,242,232,.55);border-radius:var(--r-pill)}
+.cover-toc-links button:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+/* ---------- chapter 1 ---------- */
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.66fr);gap:clamp(28px,5vw,72px);align-items:start}
+.overview-grid .prose p:first-child::first-letter{font-family:var(--serif);float:left;font-size:4.7em;line-height:.82;font-weight:700;color:var(--signal);padding-right:12px;padding-top:8px}
+.fact-sheet{border-top:2px solid var(--ink);padding-top:18px}
+.fact-sheet-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+.fact-sheet-row b{font-family:var(--serif);font-size:clamp(30px,3vw,46px);line-height:1;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.fact-sheet-row b small{font-family:var(--mono);font-size:.38em;color:var(--signal);margin-left:4px}
+.fact-sheet-row span{font-size:12px;color:var(--muted);text-align:right;max-width:13em;line-height:1.5}
+.fact-note{margin-top:16px;font-size:12px;color:var(--muted);line-height:1.65}
+.shift-band{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:clamp(34px,4.5vw,58px);padding:18px 20px;background:var(--paper-2);border-left:4px solid var(--ink)}
+.shift-band .from,.shift-band .to{font-family:var(--serif);font-size:clamp(18px,1.7vw,24px);font-weight:600}
+.shift-band .from{color:var(--muted)}
+.shift-band .to{color:var(--ink)}
+.shift-band .arrow{height:1px;background:var(--line-strong);position:relative}
+.shift-band .arrow::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:1px solid var(--ink);border-right:1px solid var(--ink);transform:rotate(45deg)}
+.shift-cap{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:-4px}
+
+/* ---------- chapter 2 ---------- */
+.need-grid{display:grid;grid-template-columns:minmax(280px,.72fr) minmax(0,1.28fr);gap:clamp(26px,4vw,64px);align-items:start}
+.need-visual figure{position:relative;margin:0;border:1px solid var(--line);background:var(--paper-2);box-shadow:var(--shadow-card)}
+.need-visual img{width:100%;height:clamp(280px,36vw,480px);object-fit:cover;filter:saturate(.88) contrast(1.02)}
+.need-visual figcaption{padding:12px 14px;font-size:12px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line)}
+.scenario-callout{font-family:var(--serif);font-size:clamp(20px,1.8vw,27px);line-height:1.55;max-width:30ch;margin-bottom:26px}
+.scenario-callout em{font-style:normal;color:var(--signal)}
+.fn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;border-top:1px solid var(--line-strong)}
+.fn-item{display:grid;grid-template-columns:38px 1fr;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.fn-item b{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--signal);padding-top:3px}
+.fn-item strong{display:block;font-size:15px;font-weight:700;margin-bottom:2px}
+.fn-item span{font-size:13px;line-height:1.6;color:var(--ink-soft)}
+.spec-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-top:clamp(34px,4.5vw,56px);background:var(--line-strong);border:1px solid var(--line-strong)}
+.spec-cell{background:var(--paper);padding:20px 18px}
+.spec-cell small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.09em;color:var(--muted);margin-bottom:10px}
+.spec-cell b{display:block;font-family:var(--serif);font-size:clamp(19px,1.75vw,26px);line-height:1.25;font-weight:700;margin-bottom:5px}
+.spec-cell span{font-size:12px;line-height:1.55;color:var(--muted)}
+.diff-row{display:grid;grid-template-columns:180px 1fr 1fr;gap:1px;margin-top:26px;background:var(--line);border:1px solid var(--line)}
+.diff-row>div{background:var(--paper);padding:14px 16px;font-size:13px;line-height:1.6}
+.diff-row .diff-head{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);background:var(--paper-2)}
+.diff-row .diff-key{font-weight:700;color:var(--ink)}
+.diff-row .diff-old{color:var(--muted)}
+.diff-row .diff-new{color:var(--ink);font-weight:500}
+
+/* ---------- chapter 3 ---------- */
+.chapter-3{padding-bottom:clamp(48px,6vw,84px)}
+.brief-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(320px,.72fr);gap:clamp(26px,4vw,56px);align-items:start}
+.brief-prose{font-size:15.5px;line-height:1.72}
+.brief-prose h3{font-family:var(--serif);font-size:18px;font-weight:700;margin:0 0 5px;color:var(--ink)}
+.brief-prose p{margin-bottom:15px;color:var(--ink-soft)}
+.brief-prose p:last-child{margin-bottom:0}
+.past-card{border:1px solid var(--line-strong);background:var(--paper-2);padding:20px 20px 16px;box-shadow:var(--shadow-card)}
+.past-card h3{font-family:var(--serif);font-size:20px;line-height:1.3;margin-bottom:4px}
+.past-card .past-sub{font-size:11.5px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.past-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.past-item:last-of-type{border-bottom:0}
+.past-item b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--signal);margin-bottom:4px}
+.past-item p{font-size:13px;line-height:1.62;color:var(--ink-soft)}
+.past-item p em{font-style:normal;color:var(--ink);font-weight:600}
+.brief-takeaway{margin-top:22px;padding:16px 18px;background:var(--world);color:var(--cream);font-family:var(--serif);font-size:clamp(16px,1.35vw,20px);line-height:1.55;border-left:4px solid var(--signal)}
+.brief-takeaway small{display:block;font-family:var(--sans);font-size:11px;color:rgba(247,242,232,.5);margin-bottom:5px;letter-spacing:.05em}
+
+/* ---------- chapter 4 arch + demo ---------- */
+.arch-grid{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(280px,.58fr);gap:clamp(26px,3.6vw,52px);align-items:start}
+.arch-figure{margin:0;border:1px solid var(--line);background:var(--paper-2);padding:clamp(10px,1.4vw,18px);box-shadow:var(--shadow-card)}
+.arch-svg{width:100%;height:auto;display:block}
+.arch-svg text{font-family:var(--sans);fill:var(--ink)}
+.arch-svg .a-box{fill:var(--paper);stroke:var(--line-strong);stroke-width:1.2}
+.arch-svg .a-world{fill:var(--ink);stroke:var(--ink)}
+.arch-svg .a-world-t{fill:var(--cream);font-weight:700}
+.arch-svg .a-line{fill:none;stroke:var(--ink);stroke-width:1.6}
+.arch-svg .a-control{fill:none;stroke:var(--signal);stroke-width:1.4;stroke-dasharray:4 4}
+.arch-svg .a-i2c{fill:none;stroke:var(--teal);stroke-width:1.3;stroke-dasharray:2 4}
+.arch-svg .a-t{font-size:13px;font-weight:600}
+.arch-svg .a-s{font-size:10.5px;fill:var(--muted)}
+.arch-svg .a-mono{font-family:var(--mono);font-size:10px;fill:var(--signal);font-weight:600}
+.arch-figure figcaption{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
+.tradeoffs{border-top:2px solid var(--ink);padding-top:16px}
+.tradeoffs h3{font-family:var(--serif);font-size:22px;margin-bottom:8px}
+.tradeoff{padding:12px 0;border-bottom:1px solid var(--line)}
+.tradeoff b{display:block;font-size:14px;margin-bottom:2px}
+.tradeoff span{font-size:12.5px;line-height:1.6;color:var(--ink-soft)}
+.tradeoff .tag{display:inline-block;font-family:var(--mono);font-size:10px;color:var(--signal);margin-right:6px}
+
+/* ---------- demo shell ---------- */
+.demo-shell{margin-top:clamp(42px,5vw,72px);margin-inline:calc(50% - 50vw);padding:clamp(28px,4vw,54px) 0;background:
+  radial-gradient(900px 500px at 18% 0%,rgba(47,118,104,.28),transparent 62%),
+  radial-gradient(800px 500px at 100% 40%,rgba(226,83,36,.08),transparent 58%),
+  var(--world);color:var(--cream);border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(0,0,0,.3)}
+.demo-inner{max-width:1440px;margin:0 auto;padding-inline:var(--gap)}
+.demo-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:16px}
+.demo-head h3{font-family:var(--serif);font-size:clamp(27px,2.85vw,41px);line-height:1.15;font-weight:700;max-width:20em}
+.demo-head .eyebrow{margin-bottom:10px;display:block}
+.mode-switch{display:inline-flex;padding:3px;border:1px solid rgba(247,242,232,.17);border-radius:var(--r-pill);background:rgba(0,0,0,.16);flex-wrap:wrap}
+.mode-switch button{padding:9px 15px;border-radius:var(--r-pill);font-size:12px;font-weight:600;color:rgba(247,242,232,.58);white-space:nowrap}
+.mode-switch button.is-active{background:var(--cream);color:var(--ink)}
+.mode-switch button:hover:not(.is-active){color:var(--cream)}
+.demo-ribbon{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:10px 14px;border:1px solid rgba(247,242,232,.12);background:rgba(5,17,14,.25);font-size:11.5px;color:rgba(247,242,232,.62);margin-bottom:18px}
+.demo-ribbon .demo-warning{color:var(--signal-soft);font-weight:600}
+.demo-ribbon .ribbon-spacer{flex:1}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.82fr);gap:16px;align-items:start}
+.bench-frame{border:1px solid rgba(247,242,232,.15);background:#081613;box-shadow:var(--shadow-panel);overflow:hidden}
+.bench-bar{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(247,242,232,.1);font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:rgba(247,242,232,.48)}
+.bench-bar .spacer{flex:1}
+.bench-bar .live-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(47,118,104,.18)}
+.bench-bar .live-dot.is-warn{background:var(--signal);box-shadow:0 0 0 4px rgba(226,83,36,.2)}
+.bench-bar .live-dot.is-trip{background:var(--trip);box-shadow:0 0 0 4px rgba(179,38,30,.25)}
+.bench-bar .clock{color:var(--cream);font-size:11px}
+.bench-svg{width:100%;height:auto;display:block;background:#0A1916}
+.bench-svg text{font-family:var(--sans);fill:rgba(247,242,232,.78);pointer-events:none}
+.bench-svg .b-title{font-family:var(--mono);font-size:9px;letter-spacing:.08em;fill:rgba(247,242,232,.42)}
+.bench-svg .b-label{font-size:11px;font-weight:600}
+.bench-svg .b-small{font-size:9px;fill:rgba(247,242,232,.5)}
+.bench-svg .b-mono{font-family:var(--mono);font-size:9px;fill:var(--signal-soft)}
+.bench-svg .b-readout{font-family:var(--mono);font-size:10px;fill:var(--cream)}
+.bench-svg .b-board{fill:#17463E;stroke:#5C9F90;stroke-width:1.2}
+.bench-svg .b-module{fill:#0D2924;stroke:#4C887B;stroke-width:1.1;transition:stroke .2s,fill .2s}
+.bench-svg .b-chip{fill:#081714;stroke:#41766B;stroke-width:1}
+.bench-svg .b-wire{fill:none;stroke:rgba(247,242,232,.26);stroke-width:1.4}
+.bench-svg .b-i2c{fill:none;stroke:rgba(126,192,175,.32);stroke-width:1.1;stroke-dasharray:2 4}
+.bench-svg .current-path{fill:none;stroke:var(--teal);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:5 10;animation:flowLine 1.4s linear infinite;transition:stroke .25s}
+.bench-svg[data-state="WARNING"] .current-path{stroke:var(--signal);animation-duration:.7s}
+.bench-svg[data-state="TRIPPED"] .current-path{stroke:rgba(247,242,232,.16);animation:none;stroke-dasharray:2 8}
+.bench-svg[data-state="IDLE"] .current-path{stroke:rgba(247,242,232,.2);animation:none;stroke-dasharray:2 8}
+.bench-svg[data-state="INIT"] .current-path,.bench-svg[data-state="SELF_TEST"] .current-path,.bench-svg[data-state="COOLDOWN"] .current-path{stroke:rgba(247,242,232,.2);animation:none;stroke-dasharray:2 8}
+.bench-svg .module{cursor:pointer;outline:none}
+.bench-svg.is-paused .current-path,.bench-svg.is-paused #fanBlades{animation-play-state:paused !important}
+.bench-svg .module:hover .b-module,.bench-svg .module:focus-visible .b-module{stroke:var(--signal);fill:#12352F}
+.bench-svg .module.is-selected .b-module{stroke:var(--signal);stroke-width:2}
+.bench-svg .module.is-selected .b-chip{stroke:var(--signal)}
+#fanBlades{transform-box:view-box;transform-origin:635px 184px;animation:spin 1s linear infinite;animation-play-state:paused}
+.bench-svg[data-state="RUNNING"] #fanBlades,.bench-svg[data-state="WARNING"] #fanBlades{animation-play-state:running}
+.bench-svg[data-state="SOFT_START"] #fanBlades{animation-play-state:running;animation-duration:2.4s}
+#heatGlow{opacity:0;transition:opacity .4s linear}
+#faultRing{opacity:0;transition:opacity .25s linear}
+.bench-svg .oled-text{font-family:var(--mono);font-size:8.5px;fill:#D8F1E8}
+.bench-svg .oled-state{font-family:var(--mono);font-size:9.5px;fill:var(--signal-soft);font-weight:700}
+.module-inspector{border-top:1px solid rgba(247,242,232,.1);padding:16px 18px 18px;background:#0B1D19;min-height:123px}
+.inspector-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.inspector-head b{font-family:var(--serif);font-size:18px;color:var(--cream);font-weight:600}
+.inspector-head span{font-family:var(--mono);font-size:10px;color:var(--signal-soft);letter-spacing:.05em}
+.inspector-body{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.inspector-body p{font-size:12.5px;line-height:1.65;color:rgba(247,242,232,.68)}
+.inspector-live{font-family:var(--mono);font-size:11px;line-height:1.7;color:var(--signal-soft);border-left:1px solid rgba(247,242,232,.16);padding-left:14px}
+.console-panel{display:flex;flex-direction:column;gap:12px;border:1px solid rgba(247,242,232,.15);background:#0E2420;padding:15px;box-shadow:var(--shadow-panel)}
+.readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgba(247,242,232,.12);border:1px solid rgba(247,242,232,.12)}
+.ro{background:#0C1E1A;padding:12px 13px 11px}
+.ro-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10.5px;color:rgba(247,242,232,.44);letter-spacing:.04em}
+.ro-label span:last-child{font-family:var(--mono);font-size:9.5px;color:rgba(247,242,232,.33)}
+.ro-value{font-family:var(--mono);font-size:clamp(25px,2.2vw,35px);line-height:1.05;margin:7px 0 7px;color:var(--cream);font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.ro-value small{font-size:.35em;color:var(--signal-soft);margin-left:3px;font-weight:500}
+.ro.is-warning .ro-value{color:var(--signal-soft)}
+.ro.is-fault .ro-value{color:#F29385}
+.meter{position:relative;height:3px;background:rgba(247,242,232,.11);margin-bottom:5px}
+.meter-fill{height:100%;width:0%;background:var(--teal);transition:width .12s linear,background .2s}
+.ro.is-warning .meter-fill{background:var(--signal)}
+.ro.is-fault .meter-fill{background:var(--trip)}
+.meter .mark{position:absolute;top:-3px;width:1px;height:9px;background:rgba(247,242,232,.34)}
+.meter .mark.warn{background:var(--signal-soft)}
+.meter .mark.trip{background:#F29385}
+.ro-threshold{font-family:var(--mono);font-size:9.5px;color:rgba(247,242,232,.42);display:flex;justify-content:space-between;gap:8px}
+.status-block{border:1px solid rgba(247,242,232,.12);padding:12px 13px;background:#0A1B17}
+.status-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.state-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;font-weight:600;color:var(--cream)}
+.state-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(247,242,232,.5)}
+.state-badge[data-state="RUNNING"]::before{background:#63B9A5;box-shadow:0 0 0 4px rgba(99,185,165,.15)}
+.state-badge[data-state="WARNING"]::before{background:var(--signal);box-shadow:0 0 0 4px rgba(226,83,36,.18)}
+.state-badge[data-state="TRIPPED"]::before{background:#F06D60;box-shadow:0 0 0 4px rgba(240,109,96,.2)}
+.state-badge[data-state="SOFT_START"]::before{background:#E9C46A}
+.state-badge[data-state="COOLDOWN"]::before{background:#8C9C95}
+.state-cn{font-family:var(--serif);font-size:15px;color:var(--cream)}
+.status-detail{font-size:12px;line-height:1.6;color:rgba(247,242,232,.6);margin-top:6px;min-height:38px}
+.pro-readback{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(247,242,232,.15);font-size:11px;color:rgba(247,242,232,.5)}
+.pro-readback b{font-family:var(--mono);font-size:12px;color:var(--signal-soft);font-weight:500}
+.control-block,.scenario-block{border-top:1px solid rgba(247,242,232,.1);padding-top:10px}
+.control-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:rgba(247,242,232,.4);margin-bottom:8px;text-transform:uppercase}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid rgba(247,242,232,.18);border-radius:var(--r-pill);padding:6px 10px;font-size:11px;line-height:1.25;color:rgba(247,242,232,.72);transition:border-color .2s,background .2s,color .2s;text-align:left}
+.chip:hover{border-color:var(--signal);color:var(--cream)}
+.chip.is-active{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.range-row{display:block;margin-top:10px;font-size:11px;color:rgba(247,242,232,.62)}
+.range-row span{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.range-row b{font-family:var(--mono);font-weight:500;color:var(--cream)}
+input[type="range"]{width:100%;height:18px;margin:0;accent-color:var(--signal);cursor:pointer}
+.control-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.seg{display:inline-flex;border:1px solid rgba(247,242,232,.18);border-radius:var(--r-pill);padding:2px;gap:1px}
+.seg button{padding:6px 9px;border-radius:var(--r-pill);font-family:var(--mono);font-size:10px;color:rgba(247,242,232,.55)}
+.seg button.is-active{background:var(--cream);color:var(--ink)}
+.control-row .btn{min-height:32px;padding:7px 12px;font-size:11.5px}
+.wave-panel{margin-top:16px;border:1px solid rgba(247,242,232,.15);background:#081613;padding:12px 14px 10px;box-shadow:var(--shadow-panel)}
+.wave-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.wave-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:rgba(247,242,232,.48)}
+.wave-legend{display:flex;gap:14px;font-size:10.5px;color:rgba(247,242,232,.55);flex-wrap:wrap}
+.wave-legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:4px}
+.wave-legend .l-p{background:var(--signal)}
+.wave-legend .l-t{background:#E7E0D1}
+.wave-legend .l-th{background:transparent;border-top:1px dashed rgba(247,242,232,.5);height:0}
+#waveCanvas{display:block;width:100%;height:250px}
+.analytics-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;margin-top:16px}
+.state-panel,.event-panel{border:1px solid rgba(247,242,232,.15);background:#0B1D19;padding:14px;min-width:0}
+.panel-label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:rgba(247,242,232,.48);margin-bottom:12px}
+.panel-label span{font-size:9.5px;color:rgba(247,242,232,.32);letter-spacing:.03em}
+.state-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.state-track.is-lite{grid-template-columns:repeat(5,minmax(0,1fr))}
+.state-step{min-width:0;padding:8px 8px 7px;border:1px solid rgba(247,242,232,.13);background:rgba(255,255,255,.025);position:relative}
+.state-step b{display:block;font-family:var(--mono);font-size:9.5px;font-weight:600;color:rgba(247,242,232,.44);letter-spacing:.01em}
+.state-step span{display:block;font-size:11px;color:rgba(247,242,232,.48);margin-top:2px}
+.state-step.is-current{border-color:var(--signal);background:rgba(226,83,36,.13)}
+.state-step.is-current b{color:var(--signal-soft)}
+.state-step.is-current span{color:var(--cream)}
+.state-step.is-trip.is-current{border-color:#F06D60;background:rgba(179,38,30,.25)}
+.panel-hint{font-size:11.5px;line-height:1.6;color:rgba(247,242,232,.44);margin-top:11px}
+.pro-note{margin-top:10px;padding-top:9px;border-top:1px dashed rgba(247,242,232,.13);font-size:10.5px;color:var(--signal-soft);line-height:1.6}
+.event-scroll{max-height:247px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(247,242,232,.2) transparent}
+.event-panel table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10px;line-height:1.4}
+.event-panel th{text-align:left;font-weight:500;color:rgba(247,242,232,.34);padding:0 6px 6px 0;border-bottom:1px solid rgba(247,242,232,.1);white-space:nowrap;position:sticky;top:0;background:#0B1D19}
+.event-panel td{padding:7px 6px 7px 0;border-bottom:1px solid rgba(247,242,232,.07);color:rgba(247,242,232,.65);vertical-align:top}
+.event-panel td:last-child{color:var(--cream);font-family:var(--sans);font-size:11px;line-height:1.45}
+.event-panel tr[data-kind="trip"] td:last-child{color:#F29385}
+.event-panel tr[data-kind="warn"] td:last-child{color:var(--signal-soft)}
+.event-panel tr[data-kind="ok"] td:last-child{color:#8FDAc8}
+.event-empty{padding:18px 0;color:rgba(247,242,232,.4);font-size:12px}
+
+/* ---------- chapter 5 hardware ---------- */
+.hw-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;border-top:1px solid var(--line-strong);border-left:1px solid var(--line)}
+.hw-card{grid-column:span 4;padding:20px 20px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper);min-height:190px;position:relative;transition:background .25s}
+.hw-card:hover{background:var(--paper-2)}
+.hw-card.wide{grid-column:span 6}
+.hw-card.tall{grid-column:span 4}
+.hw-card .hw-no{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--signal);margin-bottom:18px;display:block}
+.hw-card h3{font-family:var(--serif);font-size:clamp(21px,1.8vw,27px);line-height:1.25;font-weight:700;margin-bottom:8px}
+.hw-card p{font-size:13px;line-height:1.68;color:var(--ink-soft);max-width:44ch}
+.hw-spec{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--muted)}
+.hw-card .hw-cta{position:absolute;right:16px;bottom:14px;font-size:11px;color:var(--signal);text-decoration:underline;text-underline-offset:3px}
+.pin-table{width:100%;border-collapse:collapse;margin-top:28px;font-size:13px}
+.pin-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;font-weight:500;color:var(--muted);padding:9px 12px 9px 0;border-bottom:1px solid var(--line-strong)}
+.pin-table td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+.pin-table td:first-child{font-family:var(--mono);font-size:11px;color:var(--signal);white-space:nowrap}
+.cost-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding:18px 20px;background:var(--paper-2);border-left:4px solid var(--signal)}
+.cost-line p{font-size:13px;line-height:1.6;color:var(--ink-soft);max-width:56ch}
+.cost-line b{font-family:var(--serif);font-size:clamp(24px,2.4vw,34px);color:var(--ink);white-space:nowrap}
+.cost-line b small{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--muted);margin-left:8px}
+
+/* ---------- chapter 6 software ---------- */
+.sw-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.72fr);gap:clamp(26px,4vw,56px);align-items:start}
+.thread-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.thread-table th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.08em;font-weight:500;color:var(--muted);padding:0 10px 10px 0;border-bottom:1px solid var(--line-strong)}
+.thread-table td{padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.58}
+.thread-table td:first-child{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap}
+.thread-table td:nth-child(2){font-family:var(--mono);font-size:12px;color:var(--signal);white-space:nowrap}
+.thread-table small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.stateflow{border:1px solid var(--line-strong);background:var(--paper-2);padding:18px 20px;box-shadow:var(--shadow-card)}
+.stateflow h3{font-family:var(--serif);font-size:21px;margin-bottom:6px}
+.stateflow .sf-sub{font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:14px}
+.sf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line)}
+.sf-step{background:var(--paper);padding:10px 10px 9px;min-height:62px}
+.sf-step b{display:block;font-family:var(--mono);font-size:10px;color:var(--ink);font-weight:600}
+.sf-step span{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+.sf-step.hot{background:var(--ink);color:var(--cream)}
+.sf-step.hot b{color:var(--signal-soft)}
+.sf-step.hot span{color:rgba(247,242,232,.6)}
+.rule-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:22px;background:var(--line);border:1px solid var(--line)}
+.rule-item{background:var(--paper);padding:14px 16px}
+.rule-item b{display:block;font-family:var(--mono);font-size:10.5px;color:var(--signal);letter-spacing:.04em;margin-bottom:4px}
+.rule-item span{font-size:12.5px;line-height:1.62;color:var(--ink-soft)}
+.proto-strip{display:grid;grid-template-columns:1.1fr .9fr;gap:1px;margin-top:24px;background:var(--line);border:1px solid var(--line)}
+.proto-strip>div{background:var(--paper);padding:16px}
+.proto-strip h4{font-family:var(--serif);font-size:18px;margin-bottom:6px}
+.proto-strip p{font-size:12.5px;line-height:1.65;color:var(--ink-soft)}
+.proto-strip code{font-family:var(--mono);font-size:11.5px;color:var(--ink);background:var(--paper-2);padding:2px 5px;border-radius:2px}
+.sync-card{margin-top:24px;padding:20px;background:var(--world);color:var(--cream);border-left:4px solid var(--signal)}
+.sync-card h4{font-family:var(--serif);font-size:21px;margin-bottom:6px}
+.sync-card p{font-size:12.5px;line-height:1.65;color:rgba(247,242,232,.64);margin-bottom:14px}
+.sync-card .chip-row .chip{border-color:rgba(247,242,232,.24)}
+
+/* ---------- chapter 7 innovation ---------- */
+.innov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid rgba(247,242,232,.24)}
+.innov-item{padding:28px clamp(18px,3vw,40px) 30px 0;border-bottom:1px solid rgba(247,242,232,.16);position:relative}
+.innov-item:nth-child(2n){padding-left:clamp(18px,3vw,40px);border-left:1px solid rgba(247,242,232,.16);padding-right:0}
+.innov-item b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--signal);margin-bottom:14px}
+.innov-item h3{font-family:var(--serif);font-size:clamp(25px,2.5vw,39px);line-height:1.24;font-weight:700;margin-bottom:12px;max-width:13em}
+.innov-item p{font-size:14px;line-height:1.75;color:rgba(247,242,232,.67);max-width:46ch}
+.innov-item .boundary{display:block;margin-top:12px;font-size:11.5px;line-height:1.58;color:rgba(247,242,232,.42)}
+.innov-disclaimer{margin-top:26px;padding:15px 18px;border:1px solid rgba(247,242,232,.18);font-size:12.5px;line-height:1.7;color:rgba(247,242,232,.6);max-width:100ch}
+.innov-disclaimer strong{color:var(--signal-soft)}
+
+/* ---------- chapter 8 test ---------- */
+.test-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.68fr);gap:clamp(24px,4vw,52px);align-items:start}
+.test-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--signal);color:var(--signal);font-family:var(--mono);font-size:10px;letter-spacing:.08em;margin-bottom:14px}
+.metric-table{width:100%;border-collapse:collapse;font-size:13px}
+.metric-table th{text-align:left;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.07em;color:var(--muted);padding:0 10px 9px 0;border-bottom:1px solid var(--line-strong)}
+.metric-table td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+.metric-table td:nth-child(2){font-family:var(--mono);font-size:11.5px;color:var(--ink);white-space:nowrap}
+.test-cases h4{font-family:var(--serif);font-size:20px;margin:22px 0 6px}
+.tcase-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tcase{background:var(--paper);padding:10px 12px;font-size:11.5px;line-height:1.55;color:var(--ink-soft)}
+.tcase b{font-family:var(--mono);color:var(--signal);font-size:10.5px;margin-right:5px}
+.test-run{border:1px solid var(--line-strong);background:var(--paper-2);padding:20px;box-shadow:var(--shadow-card);position:sticky;top:84px}
+.test-run h3{font-family:var(--serif);font-size:22px;margin-bottom:6px}
+.test-run p{font-size:12.5px;line-height:1.65;color:var(--muted);margin-bottom:14px}
+.test-run .chip-row .chip{border-color:var(--line-strong);color:var(--ink)}
+.test-run .chip-row .chip:hover{border-color:var(--signal);background:var(--paper)}
+.test-run-note{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.65;color:var(--ink-soft)}
+.safety-note{margin-top:24px;padding:14px 16px;border-left:3px solid var(--signal);background:rgba(226,83,36,.06);font-size:12.5px;line-height:1.68;color:var(--ink-soft)}
+.safety-note strong{color:var(--ink)}
+
+/* ---------- chapter 9 plan ---------- */
+.timeline-scroll{overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.timeline{min-width:1180px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-top:1px solid var(--line-strong);border-left:1px solid var(--line)}
+.week{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 11px 13px;min-height:185px;background:var(--paper);position:relative}
+.week b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.week .date{display:block;font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.35;margin-bottom:10px}
+.week p{font-size:11.5px;line-height:1.55;color:var(--ink-soft)}
+.week.gate{background:var(--paper-2)}
+.week.gate::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--signal)}
+.week.gate .gate-label{display:inline-block;margin-top:9px;font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--signal);border:1px solid var(--signal);padding:2px 5px}
+.week.deadline{background:var(--ink);color:var(--cream)}
+.week.deadline b,.week.deadline .date{color:rgba(247,242,232,.66)}
+.week.deadline p{color:rgba(247,242,232,.84)}
+.week.deadline::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--signal)}
+.week.deadline .gate-label{color:var(--signal-soft);border-color:var(--signal-soft)}
+.week .gate-label{display:none}
+.week.gate .gate-label,.week.deadline .gate-label{display:inline-block}
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.gate-card{border:1px solid var(--line-strong);background:var(--paper);padding:20px 20px 18px;position:relative}
+.gate-card::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:4px;background:var(--signal)}
+.gate-card .gate-date{font-family:var(--mono);font-size:11px;color:var(--signal);letter-spacing:.04em}
+.gate-card h3{font-family:var(--serif);font-size:clamp(20px,1.8vw,27px);margin:5px 0 8px}
+.gate-card p{font-size:13px;line-height:1.68;color:var(--ink-soft)}
+.gate-card .branch{display:inline-block;margin-top:12px;padding:5px 9px;background:var(--ink);color:var(--cream);font-size:11.5px;line-height:1.5}
+.backup-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:18px;background:var(--line);border:1px solid var(--line)}
+.backup-col{background:var(--paper);padding:16px 16px 14px}
+.backup-col h4{font-family:var(--serif);font-size:19px;margin-bottom:5px}
+.backup-col span{display:inline-block;font-family:var(--mono);font-size:9.5px;color:var(--signal);margin-bottom:7px;letter-spacing:.04em}
+.backup-col p{font-size:12px;line-height:1.62;color:var(--ink-soft)}
+.plan-note{margin-top:18px;font-size:12px;line-height:1.65;color:var(--muted)}
+.plan-note strong{color:var(--ink)}
+
+/* ---------- chapter 10 risk ---------- */
+.risk-grid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(300px,.62fr);gap:clamp(24px,4vw,54px);align-items:start}
+.risk-table{width:100%;border-collapse:collapse;font-size:13px}
+.risk-table th{text-align:left;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.07em;color:var(--muted);padding:0 12px 9px 0;border-bottom:1px solid var(--line-strong)}
+.risk-table td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+.risk-table td:first-child{white-space:nowrap}
+.risk-table td:first-child b{font-family:var(--mono);font-size:10.5px;color:var(--signal);margin-right:7px}
+.risk-table td:last-child{color:var(--ink-soft)}
+.risk-level{display:inline-block;font-family:var(--mono);font-size:9.5px;padding:2px 6px;border:1px solid var(--line-strong);color:var(--ink-soft);white-space:nowrap}
+.risk-level.high{border-color:var(--signal);color:var(--signal)}
+.matrix-card{border:1px solid var(--line-strong);background:var(--paper-2);padding:18px;position:sticky;top:84px}
+.matrix-card h3{font-family:var(--serif);font-size:21px;margin-bottom:4px}
+.matrix-card p{font-size:11.5px;line-height:1.6;color:var(--muted);margin-bottom:14px}
+.risk-matrix{display:grid;grid-template-columns:38px repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(54px,auto));gap:3px;font-family:var(--mono);font-size:9.5px}
+.rm-axis{display:flex;align-items:center;color:var(--muted);line-height:1.3;font-size:9px}
+.rm-cell{background:rgba(21,38,34,.06);padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:54px}
+.rm-cell.low{background:rgba(47,118,104,.1)}
+.rm-cell.mid{background:rgba(226,83,36,.1)}
+.rm-cell.high{background:rgba(179,38,30,.14)}
+.rm-tag{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:20px;padding:0 5px;border-radius:var(--r-pill);background:var(--ink);color:var(--cream);font-size:9.5px;font-weight:600}
+.rm-head{font-family:var(--sans);font-size:10px;color:var(--muted);text-align:center}
+.risk-guard{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.65;color:var(--ink-soft)}
+.closing{background:var(--world);color:var(--cream);padding:clamp(32px,4vw,54px) var(--gap);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.closing h3{font-family:var(--serif);font-size:clamp(28px,3.4vw,48px);line-height:1.15;font-weight:700;max-width:16em}
+.closing p{font-size:13px;color:rgba(247,242,232,.58);margin-top:10px;max-width:52ch;line-height:1.65}
+.closing-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- appendix + footer ---------- */
+.appendix{padding:clamp(54px,6vw,86px) 0;border-top:1px solid var(--line);background:var(--paper-2)}
+.appendix .chapter-wrap{max-width:1180px}
+.appendix h2{font-family:var(--serif);font-size:clamp(28px,3vw,42px);margin-bottom:6px}
+.appendix>div>p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.appendix details{border-top:1px solid var(--line);padding:14px 0}
+.appendix details:last-child{border-bottom:1px solid var(--line)}
+.appendix summary{cursor:pointer;list-style:none;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.appendix summary::-webkit-details-marker{display:none}
+.appendix summary::after{content:"+";font-family:var(--mono);color:var(--signal);font-size:18px}
+.appendix details[open] summary::after{content:"−"}
+.appendix details>div{padding-top:12px;font-size:13px;line-height:1.7;color:var(--ink-soft);max-width:80ch}
+.appendix details>div p{margin-bottom:10px}
+.appendix details>div ul{margin:0 0 10px 1.2em}
+.appendix details>div li{margin-bottom:5px}
+.appendix a{text-decoration:underline;text-underline-offset:3px}
+.site-footer{background:#081814;color:rgba(247,242,232,.5);padding:24px var(--gap);font-size:11.5px;line-height:1.7}
+.site-footer .footer-inner{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.site-footer b{color:rgba(247,242,232,.76);font-weight:500}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:78px;transform:translate(-50%,14px);z-index:200;max-width:min(520px,calc(100vw - 28px));padding:11px 16px;border:1px solid rgba(247,242,232,.2);border-left:3px solid var(--signal);background:rgba(11,29,25,.96);color:var(--cream);font-size:12.5px;line-height:1.55;box-shadow:var(--shadow-panel);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;width:100%;min-width:0}
+.console-panel>*{min-width:0}
+.sw-grid>div,.test-grid>div,.risk-grid>div,.overview-grid>div,.need-grid>div,.brief-grid>div,.arch-grid>div{min-width:0}
+.table-scroll::-webkit-scrollbar{height:6px}
+.table-scroll::-webkit-scrollbar-thumb{background:rgba(21,38,34,.24)}
+.table-tip{display:none}
+
+/* ---------- animations ---------- */
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes flowLine{to{stroke-dashoffset:-30}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseRing{0%,100%{stroke-opacity:.85;stroke-width:2}50%{stroke-opacity:.25;stroke-width:5}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  #fanBlades{animation:none}
+}
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){
+  .chapter-nav{justify-content:flex-start}
+  .demo-grid{grid-template-columns:minmax(0,1fr)}
+  .console-panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .console-panel .readouts{grid-column:1/-1}
+  .console-panel .control-block,.console-panel .scenario-block{border-top:0;padding-top:0}
+  .analytics-grid{grid-template-columns:1fr}
+}
+@media(max-width:980px){
+  .topbar{gap:8px;padding:0 12px}
+  .brand span{display:none}
+  .chapter-nav button{padding:8px 7px}
+  .chapter-nav button span{display:none}
+  .chapter-nav button b{margin-right:0;font-size:11px}
+  .cover-inner{grid-template-columns:1fr;gap:30px}
+  .cover{min-height:auto;padding-bottom:82px}
+  .cover-panel{max-width:620px}
+  .cover-toc{position:static;margin-top:0;flex-direction:column;align-items:flex-start;pointer-events:auto;max-width:none}
+  .cover-toc-links{max-width:100%;pointer-events:auto}
+  .ch-head{grid-template-columns:80px minmax(0,1fr);}
+  .ch-claim{grid-column:2;max-width:none}
+  .overview-grid,.need-grid,.brief-grid,.arch-grid,.sw-grid,.test-grid,.risk-grid{grid-template-columns:minmax(0,1fr)}
+  .fact-sheet{max-width:520px}
+  .hw-card{grid-column:span 6}
+  .hw-card.wide{grid-column:span 6}
+  .test-run,.matrix-card{position:static}
+  .gates{grid-template-columns:1fr}
+  .backup-rail{grid-template-columns:1fr}
+  .console-panel{grid-template-columns:minmax(0,1fr)}
+  .cover-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  body{font-size:16px}
+  .topbar{height:58px}
+  .brand b{font-size:18px}
+  .top-actions .top-btn{padding:8px 11px;font-size:11.5px}
+  html{scroll-padding-top:66px}
+  .cover{padding-top:86px}
+  .cover h1{font-size:clamp(42px,12.6vw,70px)}
+  .cover-lead{font-size:14.5px}
+  .cover-panel{padding:16px}
+  .cover-facts{grid-template-columns:1fr;}
+  .cover-facts div{padding:12px 0 0}
+  .cover-facts div+div{padding-left:0;border-left:0;border-top:1px solid rgba(247,242,232,.11)}
+  .ch-head{grid-template-columns:1fr;gap:12px}
+  .ch-num{display:flex;align-items:baseline;gap:10px;padding-bottom:0}
+  .ch-num b{font-size:44px;margin-bottom:0}
+  .ch-claim{grid-column:auto;padding-left:14px;font-size:17px}
+  .shift-band{grid-template-columns:1fr;gap:8px}
+  .shift-band .arrow{display:none}
+  .fn-grid{grid-template-columns:1fr}
+  .spec-strip{grid-template-columns:1fr 1fr}
+  .diff-row{grid-template-columns:1fr;gap:1px}
+  .diff-row>div{padding:10px 12px}
+  .diff-row .diff-head:nth-child(2),.diff-row .diff-head:nth-child(3){display:none}
+  .innov-grid{grid-template-columns:1fr}
+  .innov-item:nth-child(2n){padding-left:0;border-left:0}
+  .hw-card,.hw-card.wide,.hw-card.tall{grid-column:span 12}
+  .rule-list,.proto-strip,.tcase-list,.inspector-body,.sf-grid{grid-template-columns:1fr}
+  .sf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .state-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .state-step{min-width:0}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ro-value{font-size:27px}
+  .demo-head{align-items:flex-start}
+  .demo-head h3{font-size:27px}
+  .mode-switch{max-width:100%}
+  .demo-ribbon{padding:10px 12px}
+  .bench-svg{min-width:620px}
+  .bench-frame{overflow-x:auto}
+  .bench-bar{min-width:0;width:100%;position:sticky;left:0;z-index:3;background:#0A1916}
+  .bench-bar .bench-click-hint,.bench-bar .spacer{display:none}
+  .bench-swipe-tip{display:inline;color:var(--signal-soft)}
+  .module-inspector{min-width:620px;overflow-x:auto}
+  .inspector-body{grid-template-columns:1fr}
+  #waveCanvas{height:220px}
+  .table-tip{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted);margin:8px 0 4px}
+  .table-scroll table{min-width:640px}
+  .table-scroll .risk-table{min-width:690px}
+  .event-panel table{min-width:540px;font-size:9.5px}
+  .event-panel td:last-child{font-size:10.5px}
+  .timeline{min-width:1020px}
+  .week{min-height:210px}
+  .ch-foot{align-items:flex-start}
+  .present-bar{gap:5px;padding:6px 7px 6px 12px}
+  .present-bar button{padding:8px 10px;font-size:11px}
+  .present-bar .pg{font-size:10.5px}
+  .closing{padding:32px var(--gap)}
+}
+@media(max-width:440px){
+  .ro{padding:10px 10px 9px}
+  .ro-value{font-size:24px}
+  .ro-threshold{font-size:8.5px}
+  .spec-strip{grid-template-columns:1fr}
+  .state-track{grid-template-columns:1fr 1fr}
+  #waveCanvas{height:200px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" aria-label="页面导航">
+  <a class="brand" href="#cover" data-go="cover" aria-label="回到封面"><b>D4+</b><span>电热联测 · 分级保护</span></a>
+  <nav class="chapter-nav" id="chapterNav" aria-label="10 章章节导航">
+    <button data-go="1"><b>01</b><span>概述</span></button>
+    <button data-go="2"><b>02</b><span>需求</span></button>
+    <button data-go="3"><b>03</b><span>现状</span></button>
+    <button data-go="4"><b>04</b><span>方案·样机</span></button>
+    <button data-go="5"><b>05</b><span>硬件</span></button>
+    <button data-go="6"><b>06</b><span>软件</span></button>
+    <button data-go="7"><b>07</b><span>创新</span></button>
+    <button data-go="8"><b>08</b><span>测试</span></button>
+    <button data-go="9"><b>09</b><span>计划</span></button>
+    <button data-go="10"><b>10</b><span>风险</span></button>
+  </nav>
+  <div class="top-actions">
+    <button class="btn btn-signal top-btn" id="presentBtn" type="button">汇报模式</button>
+  </div>
+</header>
+
+<div class="present-bar" id="presentBar" hidden aria-label="汇报模式控制条">
+  <span class="pg" id="presentPg"><b>封面</b> / 10 章</span>
+  <button type="button" id="presentPrev">← 上一章</button>
+  <button type="button" id="presentNext">下一章 →</button>
+  <button type="button" id="presentExit">退出 Esc</button>
+</div>
+
+<main id="main">
+
+<!-- ================= 封面 ================= -->
+<section class="slide cover" id="cover" data-slide="cover">
+  <div class="cover-bg" aria-hidden="true"><img src="assets/hero-bench.jpg" alt="" width="1800" height="1013"></div>
+  <div class="cover-inner">
+    <div class="cover-copy">
+      <div class="cover-kicker"><i></i><span>方向四 · STM32F407VET6 最小系统</span><span>组会汇报 · 2026.12</span></div>
+      <h1>
+        <span class="h1-pre">D4+ / Electro-Thermal Protection</span>
+        5 V 低压直流负载<br><span class="h1-em">电热联测</span><br>与分级保护装置
+      </h1>
+      <p class="cover-lead">从“读数”推进到“测量—判断—报警—切断—手动复位”。一台串联在 5 V 电源与负载之间的本地保护样机，10 章讲清楚它为什么做、怎么做、怎么验证。</p>
+      <div class="cover-actions">
+        <button class="btn btn-signal" id="startReportBtn" type="button">开始汇报</button>
+        <button class="btn btn-outline-light" data-go="4" type="button">直接体验样机</button>
+        <a class="btn btn-outline-light" href="assets/d4-plan.pdf" target="_blank" rel="noopener">计划书 PDF</a>
+      </div>
+      <div class="cover-meta">
+        <span><b>D4+</b> 基准方案</span><span><b>4 线程 / 8 状态</b> RT-Thread 标准版</span><span><b>11 周</b> 2026-12-26 → 2027-03-11</span>
+      </div>
+    </div>
+    <aside class="cover-panel" aria-label="D4+ 方案摘要">
+      <div class="panel-meta"><span>D4+ / PROTECTION BENCH</span><span>REV. 1.0</span></div>
+      <div class="panel-readout"><b>5.00<small>V</small></b><span>最大连续电流 1.50 A<br>入口保险丝 2 A</span></div>
+      <svg class="cover-circuit" viewBox="0 0 560 176" role="img" aria-label="5 V 功率路径与本地控制">
+        <path class="cc-line" d="M34 86 H118 M214 86 H286 M382 86 H452"/>
+        <path class="cc-flow" d="M34 86 H118 M214 86 H286 M382 86 H452"/>
+        <rect class="cc-node" x="8" y="64" width="60" height="44" rx="2"/>
+        <text x="16" y="81">USB</text><text x="16" y="96" class="cc-small">5V IN</text>
+        <rect class="cc-node hot" x="118" y="58" width="96" height="56" rx="2"/>
+        <text x="128" y="80">INA226</text><text x="128" y="97" class="cc-small">0.05 Ω / 16 bit</text>
+        <rect class="cc-node" x="286" y="64" width="96" height="44" rx="2"/>
+        <text x="297" y="81">2 A FUSE</text><text x="297" y="96" class="cc-small">HARD BACKUP</text>
+        <rect class="cc-node" x="452" y="52" width="92" height="68" rx="2"/>
+        <text x="462" y="81">5 V LOAD</text><text x="462" y="97" class="cc-small">FAN / LED</text>
+        <path class="cc-line" d="M498 120 V146 H112 V120"/>
+        <path class="cc-flow" d="M498 120 V146 H112 V120"/>
+        <rect class="cc-node" x="40" y="120" width="124" height="42" rx="2"/>
+        <text x="50" y="138">低侧 N-MOSFET</text><text x="50" y="152" class="cc-small">PA6 / TIM3_CH1</text>
+        <path class="cc-line" d="M162 140 H268" stroke-dasharray="3 5"/>
+        <rect class="cc-node" x="268" y="118" width="166" height="46" rx="2"/>
+        <text x="279" y="139">STM32F407 + RT-Thread</text><text x="279" y="154" class="cc-small">SHT30 · OLED · UART1</text>
+        <circle cx="330" cy="58" r="3" fill="#E25324"/>
+        <text x="340" y="55" class="cc-small">SHT30 贴近负载</text>
+      </svg>
+      <div class="cover-facts">
+        <div><small>判据</small><b>功率 × 温度 × 温升速率</b></div>
+        <div><small>动作</small><b>预警 → 切断 → 闭锁 → 手动复位</b></div>
+        <div><small>演示</small><b>10 章叙事 + 可操作样机</b></div>
+      </div>
+    </aside>
+  </div>
+  <div class="cover-toc" aria-label="10 章快速索引">
+    <span>10 CHAPTERS / 20 MIN</span>
+    <div class="cover-toc-links">
+      <button data-go="1">01 概述</button><button data-go="2">02 需求</button><button data-go="3">03 现状</button><button data-go="4">04 方案·样机</button><button data-go="5">05 硬件</button><button data-go="6">06 软件</button><button data-go="7">07 创新</button><button data-go="8">08 测试</button><button data-go="9">09 计划</button><button data-go="10">10 风险</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 项目概述 ================= -->
+<section class="slide chapter" id="ch1" data-slide="1">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>01</b>CHAPTER</div>
+      <h2 class="ch-title">项目概述<small>背景与问题</small></h2>
+      <p class="ch-claim">普通表能读数，却不能在异常时自动报警并切断负载。</p>
+    </header>
+    <div class="overview-grid">
+      <div class="prose">
+        <p>在实验室桌面、教学演示和小型电子装置中，5 V USB 风扇、LED 灯串和小功率直流负载使用普遍，正常工作电流多在 0.1～1.5 A。风扇堵转、负载短路、接插件接触不良或长时间过载，会让导线、接插件和功率器件温度升高；缺少本地判断与切断时，容易造成器件损坏，严重时出现冒烟、烧蚀等隐患。</p>
+        <p>普通电压表、电流表或带显示的数字电源只能给出测量值，无法在功率异常或温度异常时自动报警并切断负载。本项目把目标定为：<strong>在 5 V 低压直流负载侧完成“测量—判断—报警—切断—手动复位”的本地闭环。</strong></p>
+        <p>团队前期完成了 0～1 V 直流电压测量系统，验证了“外部 ADC + 单片机 + 串口显示”的测量链路；但系统没有电流、功率、温度采集，也没有负载执行机构。前期成果只作为基础，本项目把对象扩展到 5 V 低压直流负载，增加同步采样、保护判断与执行机构。</p>
+      </div>
+      <aside class="fact-sheet" aria-label="项目关键数字">
+        <div class="fact-sheet-row"><b>5<small>V</small></b><span>仅 5 V 直流负载，不接市电</span></div>
+        <div class="fact-sheet-row"><b>1.5<small>A</small></b><span>最大连续电流；2 A 保险丝兜底</span></div>
+        <div class="fact-sheet-row"><b>4<small>h</small></b><span>常温连续运行，目标误动 0 次</span></div>
+        <p class="fact-note">系统不依赖云平台、手机 App 或无线网络，强调本地独立运行；不主张“首次提出电热监测”或“首次提出过温保护”。</p>
+      </aside>
+    </div>
+    <div class="shift-band" aria-label="与前期项目的目标变化">
+      <span class="from">前期 0～1 V 电压测量</span>
+      <span class="arrow" aria-hidden="true"></span>
+      <span class="to">5 V 电热联测与分级保护</span>
+      <span class="shift-cap">目标变化：从“把电压读准”到“测得全、判得稳、切得快、能复位”。</span>
+    </div>
+    <!-- CH1_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 02 需求分析与应用场景 ================= -->
+<section class="slide chapter tint" id="ch2" data-slide="2">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>02</b>CHAPTER</div>
+      <h2 class="ch-title">需求分析与应用场景<small>5 V 桌面负载的本地保护</small></h2>
+      <p class="ch-claim">串联在 5 V 电源与负载之间，先显示、再预警、后切断，复位必须人工确认。</p>
+    </header>
+    <div class="need-grid">
+      <div class="need-visual">
+        <figure>
+          <img src="assets/desk-load.jpg" alt="实验室台面上的 5 V 小风扇与 LED 灯串" width="1400" height="1050" loading="lazy">
+          <figcaption>典型对象：5 V 小风扇、LED 灯串、USB 供电的小型执行器和低压教学负载。场景真实、可现场制造过功率与过温。</figcaption>
+        </figure>
+      </div>
+      <div class="need-content">
+        <p class="scenario-callout">面向实验室桌面、教学演示和小型 5 V 负载的<em>本地保护</em>，不追求替代商用保护器。</p>
+        <div class="fn-grid" aria-label="功能需求 F1 到 F8">
+          <div class="fn-item"><b>F1</b><div><strong>电参数测量</strong><span>INA226 测 5 V 母线电压、负载电流并计算功率。</span></div></div>
+          <div class="fn-item"><b>F2</b><div><strong>温度测量</strong><span>SHT30 测负载附近温度，支持显示与过温判断。</span></div></div>
+          <div class="fn-item"><b>F3</b><div><strong>本地显示</strong><span>OLED 显示 V、I、P、T、系统状态与故障码。</span></div></div>
+          <div class="fn-item"><b>F4</b><div><strong>分级预警</strong><span>超阈值时蜂鸣器提示，OLED 显示预警原因。</span></div></div>
+          <div class="fn-item"><b>F5</b><div><strong>保护切断</strong><span>功率、温度或温升速率超限时关闭 MOSFET 并闭锁。</span></div></div>
+          <div class="fn-item"><b>F6</b><div><strong>手动复位</strong><span>故障排除且温度回落后按键复位，不自动重启。</span></div></div>
+          <div class="fn-item"><b>F7</b><div><strong>本地通信</strong><span>UART1 上传遥测，支持阈设置与状态查询。</span></div></div>
+          <div class="fn-item"><b>F8</b><div><strong>事件记录</strong><span>RAM 环形缓冲区保留最近 20 条预警/故障事件。</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="spec-strip" aria-label="关键性能与约束">
+      <div class="spec-cell"><small>SAFETY BOUNDARY</small><b>5 V · 1.5 A</b><span>最大连续 1.5 A，入口 2 A 保险丝，不接市电。</span></div>
+      <div class="spec-cell"><small>RESPONSE</small><b>≤ 500 ms / ≤ 1 s</b><span>预警响应 ≤ 500 ms；保护切断 ≤ 1 s（设计目标）。</span></div>
+      <div class="spec-cell"><small>CONTINUITY</small><b>4 h · 0 次误动</b><span>常温正常负载连续运行 4 h，设计目标 0 次误动作。</span></div>
+      <div class="spec-cell"><small>PLATFORM</small><b>F407 + RT-Thread</b><span>方向四指定最小系统平台；RT-Thread 标准版。</span></div>
+    </div>
+    <div class="diff-row" aria-label="与前期 0 到 1 V 测量项目的区别">
+      <div class="diff-head">对比项</div><div class="diff-head">前期 0～1 V 测量系统</div><div class="diff-head">本项目 D4+</div>
+      <div class="diff-key">测量对象 / 主控</div><div class="diff-old">0～1 V 直流电压；51 单片机</div><div class="diff-new">5 V 负载的 V / I / P / T；STM32F407VET6</div>
+      <div class="diff-key">软件 / 执行机构</div><div class="diff-old">定时器中断 + 主循环；无执行机构</div><div class="diff-new">RT-Thread 多线程；低侧 N-MOSFET 负载开关</div>
+      <div class="diff-key">系统目标</div><div class="diff-old">测量精度、线性度、电源纹波</div><div class="diff-new">电-热联测、分级预警、切断、手动复位</div>
+    </div>
+    <!-- CH2_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 03 研究现状 ================= -->
+<section class="slide chapter chapter-3" id="ch3" data-slide="3">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>03</b>CHAPTER</div>
+      <h2 class="ch-title">研究现状<small>背景论证 · 不抢 D4+ 主体</small></h2>
+      <p class="ch-claim">数字功率监测、过温保护、RTOS 多任务都已成熟；空白在 5 V 本地集成与电-热联合判据。</p>
+    </header>
+    <div class="brief-grid">
+      <div class="brief-prose">
+        <h3>3.1 数字功率监测：链路可行，面向 5 V 教学负载的本地实现较少</h3>
+        <p>INA226 一类数字功率监测器把分流电压、母线电压和功率计算集成到单芯片，经 I2C/SMBus 输出，提供 0～36 V 共模、16 位分辨率和可编程校准。已有实时能量监测平台采用“INA226 + 本地显示/存储”的链路；国内智能充电桩监控系统也用 STM32 同时采集 V/I/T 并设置保护。这些工作多面向较高功率、联网或成品化场景，对 5 V 教学负载的低成本本地实现讨论较少。</p>
+        <h3>3.2 过温与过流保护：单一阈值不够，还要看功率与复位条件</h3>
+        <p>面向直流电路的智能过温保护连接器使用 MCU + NTC + MOSFET 监测温度并通断负载；低压直流微电网保护综述指出，故障检测、隔离与恢复需同时考虑电流、电压与系统结构，单一判据难以覆盖全部工况。对 5 V 小功率负载，热惯性小，保护既要避开启动浪涌，也要在异常持续时快速切断并闭锁。</p>
+        <h3>3.3 RTOS 与本地测控：F407 + RT-Thread 路线成熟</h3>
+        <p>RT-Thread 提供抢占式优先级调度和消息队列、互斥量等线程间通信；STM32F407VET6 具有 168 MHz 主频、512 KB Flash、192 KB SRAM 与多路 I2C/USART。把采样与保护放在高优先级线程，把显示与通信放在较低优先级，可以避免慢任务阻塞保护动作。</p>
+        <h3>3.4 往届电赛与重庆赛事：测量—判断—保护是清晰脉络</h3>
+        <p>往届电赛持续出现负载/线路故障检测与功率分析题，重庆市单片机竞赛近两届获奖作品则更偏向“真实场景 + 完整样机 + 现场演示”。这为本项目提供了两点参照：<strong>场景要真实、演示要成立；但仅停留在“INA226 + 阈值 + 继电器/开关 + OLED”会趋于同质化。</strong></p>
+      </div>
+      <aside class="past-card" aria-label="往届赛题与重庆赛事调研">
+        <h3>往届赛题 / 赛事 · 背景参照</h3>
+        <p class="past-sub">赛题公开资料与竞赛公开报道整理，仅用于背景论证与趋势判断。</p>
+        <div class="past-item"><b>2019 电赛 C 题 · 线路负载及故障检测装置</b><p>5 V 单电源，检测负载网络结构，对开路/短路分别报警并测量 R、L、C；基本要求响应 ≤ 5 s。<em>启示：“负载故障检测 + 报警 + 显示”是竞赛传统。</em></p></div>
+        <div class="past-item"><b>2023 电赛 J 题 · 线路故障自动检测系统</b><p>判定故障元件编号及类型（断路/短路），发挥部分含多故障组合。<em>启示：故障类型辨识有基础；D4-Pro 只做 5 类低复杂度故障码，不做线路定位。</em></p></div>
+        <div class="past-item"><b>2024 电赛 B 题 · 单相功率分析仪</b><p>测量电压、电流、有功功率、功率因数，误差目标 1% 级，强调校准与测试。<em>启示：1% 级功率目标与多点校准记录是评审重点。</em></p></div>
+        <div class="past-item"><b>重庆市大学生单片机竞赛 · 近两届公开作品</b><p>获奖作品集中在便携测试仪器、健康/助老、智慧农业与智能学习等方向，共同点是<em>真实场景、样机完整、现场能演示</em>。</p></div>
+        <p class="brief-takeaway"><small>调研小结</small>不靠“高电压/大功率”取胜，把 5 V 场景下的<strong>安全性、保护动作可靠性、故障可解释性</strong>做扎实。</p>
+      </aside>
+    </div>
+    <!-- CH3_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 04 总体方案 + 交互演示台 ================= -->
+<section class="slide chapter" id="ch4" data-slide="4">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>04</b>CHAPTER</div>
+      <h2 class="ch-title">总体方案<small>系统架构 · 方案取舍 · 交互样机</small></h2>
+      <p class="ch-claim">D4+ 基准：4 个业务线程、8 个状态，本地完成测量、判断、切断与复位。</p>
+    </header>
+    <div class="arch-grid">
+      <figure class="arch-figure">
+        <svg class="arch-svg" viewBox="0 0 1120 430" role="img" aria-label="D4+ 系统总体架构：功率路径、主控、采样、人机和通信">
+          <defs>
+            <marker id="arrowInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#152622"/></marker>
+            <marker id="arrowSig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#E25324"/></marker>
+          </defs>
+          <!-- power path row -->
+          <rect class="a-box" x="28" y="38" width="142" height="64" rx="2"/>
+          <text class="a-t" x="44" y="64">USB 5 V 输入</text><text class="a-s" x="44" y="83">5 V 适配器 / 限流电源</text>
+          <rect class="a-box" x="214" y="38" width="170" height="64" rx="2"/>
+          <text class="a-t" x="230" y="64">INA226 高侧采样</text><text class="a-s" x="230" y="83">0.05 Ω · 0x40 · 16 bit</text>
+          <rect class="a-box" x="430" y="38" width="118" height="64" rx="2"/>
+          <text class="a-t" x="446" y="64">2 A 保险丝</text><text class="a-s" x="446" y="83">硬件兜底</text>
+          <rect class="a-box" x="594" y="38" width="156" height="64" rx="2"/>
+          <text class="a-t" x="610" y="64">5 V 负载</text><text class="a-s" x="610" y="83">风扇 / LED / 小执行器</text>
+          <rect class="a-box" x="796" y="38" width="170" height="64" rx="2"/>
+          <text class="a-t" x="812" y="64">低侧 N-MOSFET</text><text class="a-s" x="812" y="83">PA6 / TIM3_CH1 · PWM</text>
+          <path class="a-line" d="M170 70 H210" marker-end="url(#arrowInk)"/>
+          <path class="a-line" d="M384 70 H426" marker-end="url(#arrowInk)"/>
+          <path class="a-line" d="M548 70 H590" marker-end="url(#arrowInk)"/>
+          <path class="a-line" d="M750 70 H792" marker-end="url(#arrowInk)"/>
+          <path class="a-line" d="M966 70 H1098 V352 H638" marker-end="url(#arrowInk)"/>
+          <text class="a-s" x="1010" y="52">负载电流回路</text>
+          <!-- MCU -->
+          <rect class="a-world" x="304" y="178" width="290" height="136" rx="2"/>
+          <text class="a-world-t" x="324" y="212">STM32F407VET6 最小系统</text>
+          <text x="324" y="236" font-size="12" fill="#F7F2E8">RT-Thread 标准版 · 4 业务线程</text>
+          <text x="324" y="258" font-size="11" fill="rgba(247,242,232,.62)">protect_thread 优先级 8</text>
+          <text x="324" y="276" font-size="11" fill="rgba(247,242,232,.62)">sensor 10 · hmi 12 · comm 14</text>
+          <text x="324" y="297" font-size="10.5" fill="#F3B59E" font-family="Cascadia Code, Consolas, monospace">8 状态机 · 3 次确认 · 回差 5 °C</text>
+          <!-- I2C links -->
+          <path class="a-i2c" d="M299 102 V150 H396 V174" marker-end="url(#arrowInk)"/>
+          <text class="a-mono" x="316" y="138">I2C1 · PB6/PB7</text>
+          <path class="a-i2c" d="M256 220 H300" marker-end="url(#arrowInk)"/>
+          <path class="a-control" d="M256 286 H300" marker-end="url(#arrowSig)"/>
+          <!-- SHT30 -->
+          <rect class="a-box" x="642" y="178" width="154" height="64" rx="2"/>
+          <text class="a-t" x="658" y="204">SHT30 测温</text>
+          <text class="a-s" x="658" y="224">0x44 · 贴近负载</text>
+          <path class="a-i2c" d="M638 210 H598" marker-end="url(#arrowInk)"/>
+          <text class="a-s" x="648" y="260">测温点贴近负载 / 散热片</text>
+          <!-- HMI -->
+          <rect class="a-box" x="38" y="178" width="220" height="136" rx="2"/>
+          <text class="a-t" x="54" y="204">本地人机接口</text>
+          <text class="a-s" x="54" y="228">OLED SSD1306 · 0x3C</text>
+          <text class="a-s" x="54" y="248">2 按键：设置 / 复位·启动</text>
+          <text class="a-s" x="54" y="268">有源蜂鸣器 · 分级提示</text>
+          <text class="a-s" x="54" y="292">显示 V / I / P / T / 状态 / 故障码</text>
+          <!-- UART -->
+          <rect class="a-box" x="834" y="178" width="256" height="64" rx="2"/>
+          <text class="a-t" x="850" y="204">UART1 / USB-TTL 上位机</text>
+          <text class="a-s" x="850" y="224">遥测 · 阈值设置 · 启停/复位</text>
+          <path class="a-control" d="M594 290 H910 V246" marker-end="url(#arrowSig)"/>
+          <text class="a-mono" x="612" y="307">USART1 · AA 55 · LEN · CMD · CRC16</text>
+          <!-- control to MOSFET -->
+          <path class="a-control" d="M594 192 H618 V146 H880 V106" marker-end="url(#arrowSig)"/>
+          <text class="a-mono" x="744" y="139">PWM / GPIO 控制</text>
+          <!-- sensor fault -->
+          <text class="a-s" x="50" y="380">注：虚线为 I2C1 或控制/通信链路；黄色/橙色虚线为控制与串口路径。D4+ 基础方案 INA226 ALERT 先不接中断。</text>
+          <text class="a-mono" x="50" y="404">BOUNDARY: 5 V MAX 1.5 A / NO MAINS / LOCAL ONLY</text>
+        </svg>
+        <figcaption>图 1　D4+ 系统总体架构（重绘示意）。功率路径：USB 5 V → INA226 高侧 → 2 A 保险丝 → 负载 → 低侧 MOSFET → GND；控制与采样均回到 F407。</figcaption>
+      </figure>
+      <aside class="tradeoffs">
+        <h3>四项方案取舍</h3>
+        <div class="tradeoff"><b><span class="tag">01</span>INA226 高侧采样</b><span>集成 16 位 ADC、分流/母线电压与功率乘法器，I2C 接口简单，比分立运放 + ADC 更易调试与校准。</span></div>
+        <div class="tradeoff"><b><span class="tag">02</span>SHT30 数字测温</b><span>I2C 数字输出、免模拟标定，贴近负载或散热片安装；读数为温度与湿度显示提供冗余。</span></div>
+        <div class="tradeoff"><b><span class="tag">03</span>本地判断与切断</b><span>不依赖云平台和手机 App，响应链路短；OLED + 按键 + 蜂鸣器可脱离上位机独立演示。</span></div>
+        <div class="tradeoff"><b><span class="tag">04</span>模块 + 自制底板</b><span>降低焊接与 PCB 调试风险，把时间留给 INA226 校准、保护逻辑和测试；需要时可沿用原理图做全自制 PCB。</span></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ---------- interactive demo ---------- -->
+  <div class="demo-shell" id="demo">
+    <div class="demo-inner">
+      <div class="demo-head">
+        <div>
+          <span class="eyebrow">INTERACTIVE PROTOTYPE / 第 4 章演示台</span>
+          <h3>把“测量—判断—切断—复位”跑一遍</h3>
+        </div>
+        <div class="mode-switch" role="group" aria-label="方案切换">
+          <button type="button" data-mode="D4+" class="is-active">D4+ 基准</button>
+          <button type="button" data-mode="D4-Lite">D4-Lite</button>
+          <button type="button" data-mode="D4-Pro">D4-Pro</button>
+        </div>
+      </div>
+      <div class="demo-ribbon">
+        <span class="demo-warning">交互演示模型｜仿真数据，非实测记录</span>
+        <span id="modeNote">D4+ · 4 线程 / 8 状态</span>
+        <span>倍速为演示加速，不代表实测响应</span>
+        <span class="ribbon-spacer"></span>
+        <button type="button" class="link-light" id="returnFromDemo" hidden>← 返回刚才章节</button>
+      </div>
+
+      <div class="demo-grid">
+        <div class="bench-frame">
+          <div class="bench-bar">
+            <span class="live-dot" id="liveDot"></span>
+            <span>DESKTOP TEST BENCH</span>
+            <span class="spacer"></span>
+            <span class="bench-click-hint">点击模块看说明</span>
+            <span class="bench-swipe-tip">左右滑动查看模型</span>
+            <span class="clock" id="simClock">00:00.0</span>
+          </div>
+          <svg id="benchSvg" class="bench-svg" data-state="INIT" viewBox="0 0 880 560" role="img" aria-label="D4+ 桌面实验台交互模型">
+            <defs>
+              <pattern id="benchGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M28 0 H0 V28" fill="none" stroke="rgba(247,242,232,.045)" stroke-width="1"/>
+              </pattern>
+              <radialGradient id="heatGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#F06A3C" stop-opacity=".75"/>
+                <stop offset="48%" stop-color="#E25324" stop-opacity=".28"/>
+                <stop offset="100%" stop-color="#E25324" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7EC0AF"/></marker>
+            </defs>
+            <rect x="0" y="0" width="880" height="560" fill="#0A1916"/>
+            <rect x="0" y="0" width="880" height="560" fill="url(#benchGrid)"/>
+            <ellipse cx="455" cy="506" rx="350" ry="30" fill="rgba(0,0,0,.34)"/>
+            <!-- board -->
+            <rect class="b-board" x="145" y="86" width="610" height="390" rx="3"/>
+            <text class="b-title" x="164" y="110">D4+ BENCH / REV 1.0</text>
+            <text class="b-title" x="676" y="110" text-anchor="end">5 V · 1.5 A MAX</text>
+            <circle cx="166" cy="458" r="4" fill="#3F776B"/><circle cx="734" cy="458" r="4" fill="#3F776B"/><circle cx="734" cy="104" r="4" fill="#3F776B"/>
+
+            <!-- power path wires -->
+            <path class="b-wire" d="M130 250 C150 250 150 176 180 176"/>
+            <path class="b-wire" d="M316 176 H520"/>
+            <path class="b-wire" d="M640 250 V342"/>
+            <path class="b-wire" d="M596 426 V494 H744"/>
+            <path class="current-path" d="M130 250 C150 250 150 176 180 176"/>
+            <path class="current-path" d="M316 176 H520"/>
+            <path class="current-path" d="M640 250 V342"/>
+            <path class="current-path" d="M596 426 V494 H744"/>
+
+            <!-- i2c bus hint -->
+            <path class="b-i2c" d="M248 342 V230 H248 V218"/>
+            <path class="b-i2c" d="M594 358 H650 V310"/>
+            <path class="b-i2c" d="M380 342 V258"/>
+            <text class="b-small" x="252" y="268">I2C1</text>
+            <text class="b-small" x="654" y="334">0x44</text>
+
+            <!-- USB input -->
+            <g class="module" data-module="power" tabindex="0" role="button" aria-label="USB 5 V 输入模块">
+              <rect class="b-module" x="18" y="202" width="112" height="94" rx="2"/>
+              <rect class="b-chip" x="38" y="222" width="72" height="28" rx="2"/>
+              <text class="b-label" x="28" y="270">USB 5V IN</text>
+              <text class="b-small" x="28" y="286">5V / 2A 适配器</text>
+              <circle cx="112" cy="248" r="4" fill="#E25324"/>
+            </g>
+
+            <!-- INA226 -->
+            <g class="module is-selected" data-module="ina226" tabindex="0" role="button" aria-label="INA226 高侧采样模块">
+              <rect class="b-module" x="180" y="138" width="138" height="82" rx="2"/>
+              <rect class="b-chip" x="192" y="150" width="48" height="28" rx="1.5"/>
+              <rect x="254" y="150" width="48" height="18" rx="1.5" fill="#B8B2A4" stroke="#E7E0D1"/>
+              <text class="b-label" x="190" y="196">INA226</text>
+              <text class="b-small" x="190" y="211">0.05 Ω · 16 bit</text>
+              <text class="b-readout" x="254" y="187">V</text>
+              <rect x="282" y="188" width="28" height="22" fill="transparent"/>
+            </g>
+            <text class="b-mono" x="184" y="236" id="svgInaRead">5.00 V · 0.50 A</text>
+
+            <!-- fuse -->
+            <g class="module" data-module="fuse" tabindex="0" role="button" aria-label="2 安培保险丝">
+              <rect class="b-module" x="342" y="148" width="68" height="56" rx="2"/>
+              <path d="M356 176 H396" stroke="rgba(247,242,232,.4)" stroke-width="1.4"/>
+              <circle cx="376" cy="176" r="11" fill="#0D2924" stroke="#F1D6B6" stroke-width="1.5"/>
+              <path d="M368 176 Q376 165 384 176" fill="none" stroke="#E25324" stroke-width="1.6"/>
+              <text class="b-label" x="352" y="220" font-size="9.5">2 A FUSE</text>
+            </g>
+
+            <!-- load group -->
+            <g class="module" data-module="load" tabindex="0" role="button" aria-label="5 V 负载：小风扇与 LED 灯串">
+              <circle id="heatGlow" cx="635" cy="184" r="88" fill="url(#heatGrad)"/>
+              <rect class="b-module" x="510" y="118" width="214" height="132" rx="2"/>
+              <circle cx="635" cy="184" r="44" fill="#081613" stroke="#4C887B" stroke-width="1.4"/>
+              <g id="fanBlades">
+                <path d="M635 184 C627 161 640 146 649 153 C654 160 648 175 635 184Z" fill="#8CBDB1" opacity=".76"/>
+                <path d="M635 184 C658 176 673 189 666 198 C659 203 644 197 635 184Z" fill="#8CBDB1" opacity=".76"/>
+                <path d="M635 184 C643 207 630 222 621 215 C616 208 622 193 635 184Z" fill="#8CBDB1" opacity=".76"/>
+                <path d="M635 184 C612 192 597 179 604 170 C611 165 626 171 635 184Z" fill="#8CBDB1" opacity=".76"/>
+                <circle cx="635" cy="184" r="8" fill="#17463E" stroke="#B5D9CF"/>
+              </g>
+              <circle cx="535" cy="135" r="3.5" fill="#F3D9A4"/><circle cx="548" cy="135" r="3.5" fill="#F3D9A4"/><circle cx="561" cy="135" r="3.5" fill="#F3D9A4"/>
+              <text class="b-label" x="522" y="234">5 V LOAD</text>
+              <text class="b-small" x="632" y="234">fan · LED</text>
+              <text class="b-readout" x="688" y="142" id="svgPowerRead">2.50 W</text>
+            </g>
+
+            <!-- SHT30 -->
+            <g class="module" data-module="sht30" tabindex="0" role="button" aria-label="SHT30 温度传感器">
+              <rect class="b-module" x="510" y="264" width="102" height="48" rx="2"/>
+              <rect class="b-chip" x="520" y="274" width="28" height="28" rx="1"/>
+              <text class="b-label" x="556" y="286">SHT30</text>
+              <text class="b-small" x="556" y="301">temperature</text>
+              <text class="b-readout" x="622" y="292" id="svgTempRead">28.0°C</text>
+            </g>
+
+            <!-- MOSFET -->
+            <g class="module" data-module="mosfet" tabindex="0" role="button" aria-label="低侧 N 沟道 MOSFET 开关">
+              <rect class="b-module" x="520" y="342" width="152" height="84" rx="2"/>
+              <path d="M540 368 V400 M552 368 V400 M564 368 V400" stroke="#D6D0C2" stroke-width="1.5"/>
+              <path d="M548 384 H564 M540 384 V376 H530" fill="none" stroke="#D6D0C2" stroke-width="1.5"/>
+              <text class="b-label" x="576" y="378">Q1 N-MOSFET</text>
+              <text class="b-small" x="576" y="394">low-side switch</text>
+              <text class="b-mono" x="576" y="410">PA6 / TIM3_CH1</text>
+            </g>
+
+            <!-- MCU -->
+            <g class="module" data-module="mcu" tabindex="0" role="button" aria-label="STM32F407VET6 主控">
+              <rect class="b-module" x="180" y="336" width="236" height="110" rx="2"/>
+              <rect class="b-chip" x="244" y="354" width="106" height="54" rx="1.5"/>
+              <path d="M250 366 H344 M250 378 H344 M250 390 H344" stroke="rgba(247,242,232,.12)" stroke-width="1"/>
+              <text class="b-label" x="194" y="350" font-size="10">STM32F407VET6</text>
+              <text class="b-small" x="194" y="430">168 MHz · RT-Thread</text>
+              <text class="b-readout" x="360" y="376" font-size="9" id="svgMcuState">INIT</text>
+            </g>
+
+            <!-- HMI -->
+            <g class="module" data-module="hmi" tabindex="0" role="button" aria-label="OLED、按键与蜂鸣器">
+              <rect class="b-module" x="180" y="248" width="160" height="74" rx="2"/>
+              <rect x="189" y="256" width="142" height="45" rx="1" fill="#061310" stroke="#40766B"/>
+              <text class="oled-text" x="197" y="270" id="oledL1">5.00V 0.50A</text>
+              <text class="oled-text" x="197" y="282" id="oledL2">2.50W 28.0C</text>
+              <text class="oled-state" x="197" y="296" id="oledState">INIT</text>
+              <text class="b-small" x="189" y="314">OLED 0x3C</text>
+              <circle cx="374" cy="272" r="12" fill="#0D2924" stroke="#4C887B"/><text class="b-small" x="369" y="276">K1</text>
+              <circle cx="410" cy="272" r="12" fill="#0D2924" stroke="#4C887B"/><text class="b-small" x="405" y="276">K2</text>
+              <circle cx="394" cy="310" r="14" fill="#0D2924" stroke="#4C887B"/>
+              <path d="M386 309 Q394 299 402 309" fill="none" stroke="#F3B59E" stroke-width="1.4"/>
+              <text class="b-small" x="364" y="336">BUZZER</text>
+            </g>
+
+            <!-- fault ring & gnd -->
+            <circle id="faultRing" cx="635" cy="184" r="57" fill="none" stroke="#F06D60" stroke-width="2"/>
+            <path d="M744 478 V494 M728 494 H760 M734 502 H754" fill="none" stroke="rgba(247,242,232,.38)" stroke-width="1.4"/>
+            <text class="b-small" x="772" y="498">GND</text>
+            <text class="b-small" x="166" y="506">点击任一模块查看角色 / 引脚 / 当前读数</text>
+          </svg>
+          <div class="module-inspector" id="moduleInspector" aria-live="polite">
+            <div class="inspector-head"><b>INA226 高侧采样</b><span>I2C 0x40 · 0.05 Ω / 1 W / 1%</span></div>
+            <div class="inspector-body"><p>点击模型上的模块，查看它在保护链路中的角色、关键引脚和当前读数。</p><div class="inspector-live">I2C1 PB6/PB7<br>10 ms 级更新</div></div>
+          </div>
+        </div>
+
+        <div class="console-panel" aria-label="样机操作台">
+          <div class="readouts">
+            <div class="ro" id="roV"><div class="ro-label"><span>电压 V</span><span>V</span></div><div class="ro-value"><span id="valV">5.00</span><small>V</small></div><div class="meter"><div class="meter-fill" id="fillV"></div></div><div class="ro-threshold"><span>母线 5 V ±1%</span><span>设计目标</span></div></div>
+            <div class="ro" id="roI"><div class="ro-label"><span>电流 I</span><span>A</span></div><div class="ro-value"><span id="valI">0.00</span><small>A</small></div><div class="meter"><div class="meter-fill" id="fillI"></div></div><div class="ro-threshold"><span>0–1.5 A</span><span>2 A 保险丝</span></div></div>
+            <div class="ro" id="roP"><div class="ro-label"><span>功率 P</span><span>W</span></div><div class="ro-value"><span id="valP">0.00</span><small>W</small></div><div class="meter"><div class="meter-fill" id="fillP"></div><i class="mark warn" id="markPWarn"></i><i class="mark trip" id="markPTrip"></i></div><div class="ro-threshold"><span id="pWarnText">预警 4.0 W</span><span id="pTripText">跳闸 5.0 W</span></div></div>
+            <div class="ro" id="roT"><div class="ro-label"><span>温度 T</span><span>°C</span></div><div class="ro-value"><span id="valT">25.0</span><small>°C</small></div><div class="meter"><div class="meter-fill" id="fillT"></div><i class="mark warn" id="markTWarn"></i><i class="mark trip" id="markTTrip"></i></div><div class="ro-threshold"><span id="tWarnText">预警 45 °C</span><span id="tTripText">跳闸 55 °C</span></div></div>
+          </div>
+
+          <div class="status-block">
+            <div class="status-line"><span class="state-badge" id="stateBadge" data-state="INIT">INIT</span><span class="state-cn" id="stateCn">初始化</span></div>
+            <p class="status-detail" id="stateDetail">上电初始化，负载保持关闭。</p>
+            <div class="pro-readback" id="proReadback" hidden><span>D4-Pro 负载端回读 Vload</span><b id="vloadVal">0.00 V</b></div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-title">负载预设 / 手动输入</div>
+            <div class="chip-row" id="presetRow">
+              <button type="button" class="chip is-active" data-preset="0.5">小风扇 0.50 A</button>
+              <button type="button" class="chip" data-preset="0.3">LED 灯串 0.30 A</button>
+              <button type="button" class="chip" data-preset="0.9">USB 执行器 0.90 A</button>
+            </div>
+            <label class="range-row" for="loadIRange"><span>负载电流 <b id="loadIOut">0.50 A</b></span><input id="loadIRange" type="range" min="0" max="1.7" step="0.01" value="0.5"></label>
+            <label class="range-row" for="ambRange"><span>环境温度 <b id="ambOut">25 °C</b></span><input id="ambRange" type="range" min="20" max="40" step="1" value="25"></label>
+            <div class="control-row">
+              <div class="seg" id="speedSeg" role="group" aria-label="仿真倍速">
+                <button type="button" data-speed="1">1×</button><button type="button" data-speed="10" class="is-active">10×</button><button type="button" data-speed="30">30×</button>
+              </div>
+              <button class="btn btn-signal" id="startStopBtn" type="button">启动负载</button>
+              <button class="btn btn-outline-light" id="resetBtn" type="button">手动复位</button>
+              <button class="btn btn-outline-light" id="pauseBtn" type="button">暂停</button>
+              <button class="btn btn-outline-light" id="restartBtn" type="button">重置</button>
+            </div>
+          </div>
+
+          <div class="scenario-block">
+            <div class="control-title">一键场景 / 演示脚本</div>
+            <div class="chip-row" id="scenarioRow">
+              <button type="button" class="chip" data-scenario="normal">正常启动</button>
+              <button type="button" class="chip" data-scenario="overload">过载预警→跳闸</button>
+              <button type="button" class="chip" data-scenario="stall">风扇堵转（温升速率）</button>
+              <button type="button" class="chip" data-scenario="overtemp">缓升过温</button>
+              <button type="button" class="chip" data-scenario="short">短路</button>
+              <button type="button" class="chip" data-scenario="sht-fail">SHT30 掉线</button>
+              <button type="button" class="chip" data-scenario="ina-fail">INA226 掉线</button>
+              <button type="button" class="chip" data-scenario="contact">接触不良发热</button>
+              <button type="button" class="chip" data-action="try-reset">手动复位</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wave-panel">
+        <div class="wave-head">
+          <span class="wave-title">P / T TREND · 最近 60 s 仿真时间</span>
+          <div class="wave-legend"><span><i class="l-p"></i>功率 P</span><span><i class="l-t"></i>温度 T</span><span><i class="l-th"></i>预警/跳闸阈值</span><span id="waveNote">演示数据</span></div>
+        </div>
+        <canvas id="waveCanvas" width="1200" height="500" aria-label="功率与温度趋势图"></canvas>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="state-panel">
+          <div class="panel-label"><span>STATE MACHINE</span><span id="stateCount">8 状态</span></div>
+          <div class="state-track" id="stateTrack"></div>
+          <p class="panel-hint" id="stateHint">点击模型、调整滑杆或选择场景，观察状态机如何从待机进入运行并处理异常。</p>
+          <div class="pro-note" id="proNote" hidden>D4-Pro 附加：ALERT EXTI 快速关断 · Vload 回读 · 5 类故障辨识 · 分段反时限 · 热趋势 Tpre = T + (dT/dt) × 10 s。</div>
+        </div>
+        <div class="event-panel">
+          <div class="panel-label"><span>EVENT LOG</span><span id="eventNote">RAM 环形 20 条</span></div>
+          <div class="event-scroll">
+            <table aria-label="事件记录">
+              <thead><tr><th>t/s</th><th>状态</th><th>V</th><th>I</th><th>P</th><th>T</th><th>事件</th></tr></thead>
+              <tbody id="eventRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CH4_FOOT -->
+  <div class="chapter-wrap">
+    <!-- CH4_FOOT_INNER -->
+  </div>
+</section>
+
+<!-- ================= 05 硬件设计 ================= -->
+<section class="slide chapter tint" id="ch5" data-slide="5">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>05</b>CHAPTER</div>
+      <h2 class="ch-title">硬件设计<small>主控 · 采样 · 执行 · 人机接口</small></h2>
+      <p class="ch-claim">模块 + 自制底板，优先保证“能测、能判、能切、能演示”。</p>
+    </header>
+    <div class="hw-grid">
+      <article class="hw-card wide">
+        <span class="hw-no">H01 / MCU</span>
+        <h3>STM32F407VET6 最小系统</h3>
+        <p>Cortex-M4 内核、单精度 FPU 与 DSP 指令，168 MHz 主频，512 KB Flash、192 KB SRAM，3 个 12 位 ADC、3 个 I2C、6 个 USART。RT-Thread、两路 I2C 传感器、OLED、PWM 与串口同时运行仍有资源余量；该型号也是方向四指定平台。</p>
+        <div class="hw-spec">TIM3_CH1 → PA6 低侧 MOSFET PWM · I2C1 PB6/PB7 · USART1 PA9/PA10 · SWD PA13/PA14</div>
+      </article>
+      <article class="hw-card">
+        <span class="hw-no">H02 / 电参数采样</span>
+        <h3>INA226 高侧采样</h3>
+        <p>0～36 V 共模、16 位分辨率、I2C/SMBus，内部乘法器直接给出电流与功率。分流电阻 0.05 Ω / 1 W / 1%，1.5 A 时压降 75 mV、功耗约 0.1125 W，留足功率与量程余量。</p>
+        <div class="hw-spec">地址 0x40 · IN+/IN− 开尔文接法 · 走线短而对称 · 基础方案轮询，ALERT 可选</div>
+      </article>
+      <article class="hw-card">
+        <span class="hw-no">H03 / 温度采样</span>
+        <h3>SHT30-DIS 测温</h3>
+        <p>I2C 数字温湿度输出，典型温度精度 ±0.2 °C，供电 2.15～5.5 V。安装时贴近负载或散热片、缩短热传导路径，同时避免被主控、LDO 直接烘烤。</p>
+        <div class="hw-spec">地址 0x44 · 共享 I2C1 · 软件 5 点中值 + 滑动平均</div>
+      </article>
+      <article class="hw-card">
+        <span class="hw-no">H04 / 负载开关</span>
+        <h3>低侧 N-MOSFET + 2 A 保险丝</h3>
+        <p>栅极经 100 Ω 驱动、10 kΩ 下拉，防止上电误导通；5 V 风扇两端反并联 1N5819 续流二极管。电源入口串联 2 A 保险丝，作为软件保护失效时的最后一道保护。</p>
+        <div class="hw-spec">PA6 / TIM3_CH1 · 200 ms PWM 软启动 · 低 Rds(on) 器件</div>
+      </article>
+      <article class="hw-card wide">
+        <span class="hw-no">H05 / 人机与供电</span>
+        <h3>OLED · 按键 · 蜂鸣器 · 5 V / 3.3 V</h3>
+        <p>0.96 寸 SSD1306 OLED（0x3C）显示 V、I、P、T、状态与故障码；两个按键分别用于阈值设置与手动复位/启动；有源蜂鸣器由 GPIO 经三极管驱动。5 V USB 输入，3.3 V LDO 为 F407 与传感器供电，入口与芯片附近配 10 μF / 0.1 μF 去耦。</p>
+        <div class="hw-spec">若负载电流超过 PC USB 口能力：改用 5 V / 2 A 适配器，PC 仅通过 USB-TTL 收数据</div>
+      </article>
+    </div>
+    <p class="table-tip">左右滑动查看完整表格</p>
+    <div class="table-scroll">
+    <table class="pin-table" aria-label="关键引脚分配摘要">
+      <thead><tr><th>功能</th><th>引脚</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>I2C1_SDA / SCL</td><td>PB7 / PB6</td><td>INA226、SHT30、OLED 共用总线；确认地址不冲突并在软件层加互斥保护。</td></tr>
+        <tr><td>USART1_TX / RX</td><td>PA9 / PA10</td><td>调试与上位机遥测；USB-TTL 3.3 V 电平。</td></tr>
+        <tr><td>负载控制</td><td>PA6 / TIM3_CH1</td><td>低侧 MOSFET 栅极，PWM 200 ms 软启动。</td></tr>
+        <tr><td>人机接口</td><td>PE0 / PE1 / PE2</td><td>蜂鸣器；按键 1 阈值设置/菜单；按键 2 手动复位/启动。</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="cost-line">
+      <p>按模块 + 自制底板估算，BOM 约 150～300 元；若主控最小系统与部分工具已有，增量支出约 150 元。详细 BOM 见计划书附录 B。</p>
+      <b>≈ ¥150–300<small>增量约 ¥150</small></b>
+    </div>
+    <!-- CH5_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 06 软件设计 ================= -->
+<section class="slide chapter" id="ch6" data-slide="6">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>06</b>CHAPTER</div>
+      <h2 class="ch-title">软件设计<small>RT-Thread 四线程 · 八状态机 · 分级保护</small></h2>
+      <p class="ch-claim">保护线程优先级最高；显示与通信不能阻塞采样和切断。</p>
+    </header>
+    <div class="sw-grid">
+      <div>
+        <div class="prose" style="margin-bottom:22px">
+          <p>软件基于 <strong>RT-Thread 标准版</strong>，用 RT-Thread Studio 创建基于芯片的工程，按驱动层、服务层、应用层组织。所有共享数据经消息队列、事件/信号量和互斥量传递，避免全局变量裸访问；保护动作只由 <code>protect_thread</code> 执行。</p>
+        </div>
+        <p class="table-tip">左右滑动查看完整表格</p>
+        <div class="table-scroll">
+        <table class="thread-table" aria-label="RT-Thread 线程划分">
+          <thead><tr><th>线程</th><th>优先级</th><th>周期 / 触发</th><th>主要职责</th></tr></thead>
+          <tbody>
+            <tr><td>protect_thread</td><td>8</td><td>消息触发<small>sensor_mq</small></td><td>消费传感器消息；滤波、阈值判断、状态机、MOSFET 控制、故障闭锁与事件记录。</td></tr>
+            <tr><td>sensor_thread</td><td>10</td><td>100 ms</td><td>读取 INA226 与 SHT30，把 V、I、P、T、RH、时间戳打包为定长消息写入 sensor_mq。</td></tr>
+            <tr><td>hmi_thread</td><td>12</td><td>200 ms</td><td>读取共享快照刷新 OLED，扫描按键，控制蜂鸣器提示；按键事件通过 event/信号量通知。</td></tr>
+            <tr><td>comm_thread</td><td>14</td><td>1 s / 串口事件</td><td>发送遥测帧，解析上位机命令并更新阈值；只解析协议，不直接操作 MOSFET。</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="rule-list" aria-label="保护算法要点">
+          <div class="rule-item"><b>数据滤波</b><span>电压/电流：5 点滑动平均。温度：5 点中值 + 滑动平均。温升速率：2 s 窗口线性拟合斜率或首尾差。</span></div>
+          <div class="rule-item"><b>分级判据（D4+）</b><span>P 预警 4.0 W / 跳闸 5.0 W；T 预警 45 °C / 跳闸 55 °C；温升速率 5 °C/min；连续确认 3 次（约 300 ms）。</span></div>
+          <div class="rule-item"><b>联合与过流</b><span>P &gt; 预警且 T &gt; 预警，或 T &gt; 预警且 dT/dt 超限 → 跳闸；I &gt; 1.5 A 连续 2 次切断，2 A 保险丝兜底。</span></div>
+          <div class="rule-item"><b>复位与故障</b><span>启动屏蔽 500 ms；回差 5 °C；T 降到 55−5=50 °C 以下且无传感器故障才可手动复位；I2C 连续 3 次失败或持续 2 s → 安全切断。</span></div>
+        </div>
+        <div class="proto-strip">
+          <div><h4>串口帧结构</h4><p><code>AA 55 | LEN | CMD | DATA | CRC16</code>，多字节大端，CRC16 采用 Modbus 多项式。遥测 1 s/次；下行支持设阈值、查询、手动复位、启停。</p></div>
+          <div><h4>RAM 事件记录</h4><p>环形缓冲区保留最近 20 条事件，字段为 tick、故障码、V、I、P、T；掉电不保存，降低 Flash 擦写与文件系统复杂度。</p></div>
+        </div>
+      </div>
+      <aside>
+        <div class="stateflow">
+          <h3>8 状态机（D4+）</h3>
+          <p class="sf-sub">启动、运行、预警、跳闸、冷却和复位分开；故障后负载保持断开，必须人工确认。</p>
+          <div class="sf-grid">
+            <div class="sf-step"><b>INIT</b><span>时钟 / I2C / USART / PWM / OLED</span></div>
+            <div class="sf-step"><b>SELF_TEST</b><span>INA226 / SHT30 应答，读零点</span></div>
+            <div class="sf-step"><b>IDLE</b><span>负载关闭，等待启动</span></div>
+            <div class="sf-step"><b>SOFT_START</b><span>PWM 200 ms 斜坡，屏蔽浪涌</span></div>
+            <div class="sf-step"><b>RUNNING</b><span>采集、显示、预警判断</span></div>
+            <div class="sf-step hot"><b>WARNING</b><span>蜂鸣器间歇提示，负载保持供电</span></div>
+            <div class="sf-step hot"><b>TRIPPED</b><span>关断并闭锁，显示故障码，记录事件</span></div>
+            <div class="sf-step"><b>COOLDOWN</b><span>检查温度回差，合格后回 IDLE</span></div>
+          </div>
+          <p class="panel-hint" style="color:var(--muted)">D4-Lite 简化版为 5 状态：INIT → IDLE → RUNNING → WARNING → TRIPPED；无 PWM 软启动、无温升速率、无串口设阈值。</p>
+        </div>
+        <div class="sync-card">
+          <h4>同步到演示台</h4>
+          <p>把讲解切到第 4 章，并在样机里立即运行对应场景；讲完可用演示台上的“返回刚才章节”回到这里。</p>
+          <div class="chip-row">
+            <button type="button" class="chip" data-sync-scenario="overload">过功率：预警 → 3 次确认 → 跳闸</button>
+            <button type="button" class="chip" data-sync-scenario="overtemp">过温：3 次确认 → 跳闸</button>
+            <button type="button" class="chip" data-sync-scenario="sht-fail">传感器掉线：2 s 内安全切断</button>
+            <button type="button" class="chip" data-sync-scenario="short">短路：2 次确认切断</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <!-- CH6_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 07 创新点 ================= -->
+<section class="slide chapter dark" id="ch7" data-slide="7">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>07</b>CHAPTER</div>
+      <h2 class="ch-title">创新点<small>工程集成，而不是概念首创</small></h2>
+      <p class="ch-claim">把成熟器件组织成“测得准、判得稳、切得快、能复位”的 5 V 本地闭环。</p>
+    </header>
+    <div class="innov-grid">
+      <article class="innov-item">
+        <b>INNOVATION / 01</b>
+        <h3>电-热联合判据</h3>
+        <p>不只盯一个量：功率异常、温度异常与温升速率共同参与判断；功率超预警且温度超预警，或温度超预警且温升速率超阈值，立即按故障处理。</p>
+        <span class="boundary">边界：不主张“电热监测”概念首创；价值在于把判据组合成可解释、可现场复现的保护规则。</span>
+      </article>
+      <article class="innov-item">
+        <b>INNOVATION / 02</b>
+        <h3>分级保护与人工复位闭环</h3>
+        <p>预警先提示、连续 3 次确认再切断、故障闭锁、温度回落到回差内且故障排除后按键手动复位；启动阶段用 500 ms 屏蔽与 200 ms PWM 软启动避开浪涌。</p>
+        <span class="boundary">边界：阈值、回差与确认次数都可在调试阶段调整；不把瞬态噪声直接当作故障。</span>
+      </article>
+      <article class="innov-item">
+        <b>INNOVATION / 03</b>
+        <h3>本地独立运行与可演示性</h3>
+        <p>不依赖云平台、手机 App 或无线网络；5 V 供电，OLED + 2 按键 + 蜂鸣器 + UART1/USB-TTL 即可完成显示、预警、切断和遥测演示，适合实验室桌面与教学场景。</p>
+        <span class="boundary">边界：这是竞赛样机，不追求替代商用保护器；优势是链路短、解释成本低、现场可控。</span>
+      </article>
+      <article class="innov-item">
+        <b>INNOVATION / 04</b>
+        <h3>RT-Thread 任务解耦与基础迁移</h3>
+        <p>采样、保护、显示、通信四线程按优先级分工，保护线程优先于显示与通信；把前期 0～1 V 测量项目的电源、PCB、串口、校准与测试经验迁移到本项目，缩短调试周期。</p>
+        <span class="boundary">边界：RTOS 多任务并非新概念；创新在任务边界与保护响应的确定性，以及可复用的测试方法。</span>
+      </article>
+    </div>
+    <p class="innov-disclaimer"><strong>答辩口径：</strong>以“工程实现 + 测试记录 + 与已有工作的区别”说明，不把已有概念包装成首创。D4+ 先把核心链路做扎实；D4-Pro 只在 W6 闸门通过、仍有余量时按 1→2→3 叠加 ALERT 快速关断、Vload 回读、故障分类与反时限/热趋势。</p>
+    <!-- CH7_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 08 测试验证 ================= -->
+<section class="slide chapter" id="ch8" data-slide="8">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>08</b>CHAPTER</div>
+      <h2 class="ch-title">测试验证<small>设计目标 · 拟验证指标 · 测试用例</small></h2>
+      <p class="ch-claim">所有指标均为设计目标，尚未经过实物测试；逐项记录原始数据再下结论。</p>
+    </header>
+    <div class="test-grid">
+      <div>
+        <span class="test-badge">DESIGN TARGET / 拟验证 · 非实测</span>
+        <p class="table-tip">左右滑动查看完整表格</p>
+        <div class="table-scroll">
+        <table class="metric-table" aria-label="设计目标与验收指标">
+          <thead><tr><th>指标</th><th>设计目标</th><th>验证方法</th></tr></thead>
+          <tbody>
+            <tr><td>电压测量误差</td><td>≤ ±1% FS 或 ±50 mV</td><td>多点电压对比万用表，记录误差。</td></tr>
+            <tr><td>电流测量误差</td><td>≤ ±1% FS ±10 mA</td><td>0.1～1.5 A 多点对比万用表。</td></tr>
+            <tr><td>功率计算误差</td><td>≤ ±1.5%</td><td>与 V×I 参考值对比。</td></tr>
+            <tr><td>温度测量误差</td><td>10～60 °C 内 ≤ ±0.5 °C</td><td>与标准温度计对比。</td></tr>
+            <tr><td>预警响应</td><td>≤ 500 ms</td><td>阶跃超阈值，串口时间戳与示波器测量。</td></tr>
+            <tr><td>保护切断</td><td>≤ 1 s</td><td>超功率/超温/过流测试，测 MOSFET 关断时间。</td></tr>
+            <tr><td>连续运行</td><td>4 h 误动作 0 次</td><td>正常负载连续运行并记录事件。</td></tr>
+            <tr><td>传感器故障</td><td>2 s 内进入安全状态</td><td>拔掉 SHT30 或 INA226 通信线，观察状态。</td></tr>
+            <tr><td>复位</td><td>手动复位后不自动重启</td><td>故障排除后按键，检查负载保持关闭。</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="test-cases">
+          <h4>测试用例 T1–T10</h4>
+          <div class="tcase-list">
+            <div class="tcase"><b>T1</b>电压/电流校准：0.5/1/2/4/5 V 与 0/0.2/0.5/1.0/1.5 A 多点测试。</div>
+            <div class="tcase"><b>T2</b>功率校准：对比 V×I 计算值，误差 ≤ ±1.5%。</div>
+            <div class="tcase"><b>T3</b>温度校准：与标准温度计在 20/35/50 °C 对比。</div>
+            <div class="tcase"><b>T4</b>过功率：逐步加载至 4.0 W、5.0 W 以上。</div>
+            <div class="tcase"><b>T5</b>过温：加热 SHT30 至 45 °C、55 °C 以上。</div>
+            <div class="tcase"><b>T6</b>温升速率：快速加热，观察 dT/dt 判据。</div>
+            <div class="tcase"><b>T7</b>传感器故障：断开 SHT30/INA226 或模拟无应答。</div>
+            <div class="tcase"><b>T8</b>手动复位：故障排除后按复位键，检查不自动重启。</div>
+            <div class="tcase"><b>T9</b>连续运行：正常负载运行 4 h，无误动、无死机。</div>
+            <div class="tcase"><b>T10</b>看门狗：人为阻塞线程或模拟死循环，负载默认关闭。</div>
+          </div>
+          <div class="safety-note"><strong>安全注意：</strong>只用 5 V 低压电源，不接市电；短路测试使用限流电源和 2 A 保险丝；加热测试使用隔热罩和夹具，不直接接触加热元件；接线改动前先断开 5 V 输入。测试环境：可调直流电源（限流）、万用表、电子负载/功率电阻、USB-TTL 与串口工具、温度源与隔热罩、秒表/逻辑分析仪。</div>
+        </div>
+      </div>
+      <aside class="test-run">
+        <h3>在演示台跑一个用例</h3>
+        <p>点击后跳到第 4 章，样机按预设条件自动运行。演示数值为模型输出，用于说明状态转移与判据，不可当作实物测试记录。</p>
+        <div class="chip-row">
+          <button type="button" class="chip" data-sync-scenario="normal">T4-basic · 正常启动</button>
+          <button type="button" class="chip" data-sync-scenario="overload">T4 · 过功率预警/跳闸</button>
+          <button type="button" class="chip" data-sync-scenario="overtemp">T5 · 过温预警/跳闸</button>
+          <button type="button" class="chip" data-sync-scenario="short">T4-short · 短路/过流</button>
+          <button type="button" class="chip" data-sync-scenario="sht-fail">T7 · SHT30 掉线</button>
+          <button type="button" class="chip" data-sync-scenario="ina-fail">T7 · INA226 掉线</button>
+          <button type="button" class="chip" data-sync-scenario="contact">T6 · 接触不良发热</button>
+          <button type="button" class="chip" data-sync-action="try-reset">T8 · 手动复位</button>
+        </div>
+        <p class="test-run-note"><b>建议讲解顺序：</b>正常启动（看 200 ms 软启动与稳态）→ 过载预警/跳闸（看 3 次确认）→ 温度回落后手动复位（看拒绝/接受条件）→ 传感器掉线（看 2 s 内安全切断）。</p>
+      </aside>
+    </div>
+    <!-- CH8_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 09 进度计划 ================= -->
+<section class="slide chapter tint" id="ch9" data-slide="9">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>09</b>CHAPTER</div>
+      <h2 class="ch-title">进度计划<small>11 周 · W4 / W6 双闸门</small></h2>
+      <p class="ch-claim">2026-12-26 → 2027-03-11；先保核心链路，再争亮点，不牺牲交付。</p>
+    </header>
+    <div class="timeline-scroll" aria-label="11 周进度时间轴">
+      <div class="timeline">
+        <div class="week"><b>W1</b><span class="date">12-26 → 01-01</span><p>需求冻结、BOM、采购；RT-Thread Studio 工程、F407 串口与 LED。</p></div>
+        <div class="week"><b>W2</b><span class="date">01-02 → 01-08</span><p>I2C 扫描；INA226 读数、SHT30 读数、OLED 显示 V/I/P/T。</p></div>
+        <div class="week"><b>W3</b><span class="date">01-09 → 01-15</span><p>INA226 校准、负载开关、软启动、串口协议；读数与万用表基本一致。</p></div>
+        <div class="week gate"><b>W4</b><span class="date">01-16 → 01-22</span><p>4 线程、消息队列、状态机、预警/切断；核心链路联调。</p><span class="gate-label">GATE 1 · 01-22</span></div>
+        <div class="week"><b>W5</b><span class="date">01-23 → 01-29</span><p>电-热联合判据、温升速率、传感器故障、手动复位；保护流程完整。</p></div>
+        <div class="week gate"><b>W6</b><span class="date">01-30 → 02-05</span><p>联调、4 h 连续运行、误动作检查、功能冻版。</p><span class="gate-label">GATE 2 · 02-05</span></div>
+        <div class="week"><b>W7</b><span class="date">02-06 → 02-12</span><p>V/I/P/T 精度测试、响应时间测试；填写测试记录表。</p></div>
+        <div class="week"><b>W8</b><span class="date">02-13 → 02-19</span><p>底板/外壳整理、接线固定、复测；样机可演示。</p></div>
+        <div class="week"><b>W9</b><span class="date">02-20 → 02-26</span><p>计划书、系统框图、BOM、附录整理。</p><span class="gate-label">GATE 3 · 文档冻结</span></div>
+        <div class="week"><b>W10</b><span class="date">02-27 → 03-05</span><p>5 分钟视频脚本、拍摄、匿名检查；视频初稿。</p></div>
+        <div class="week deadline"><b>W11</b><span class="date">03-06 → 03-11</span><p>最终检查、材料上传、缓冲。<br>截止 03-11 20:00。</p><span class="gate-label">UPLOAD</span></div>
+      </div>
+    </div>
+    <div class="gates">
+      <article class="gate-card">
+        <span class="gate-date">GATE 1 · 2027-01-22 · W4</span>
+        <h3>核心链路闸门</h3>
+        <p>检查“采样—判断—切断—复位”是否真的跑通：断开/恢复负载能显示，过功率能切断，过温能切断，手动复位需清除故障并满足温度条件。</p>
+        <span class="branch">未跑通 → 立即切 D4-Lite，不再增加任何功能</span>
+      </article>
+      <article class="gate-card">
+        <span class="gate-date">GATE 2 · 2027-02-05 · W6</span>
+        <h3>4 h 连续运行 / 功能冻结</h3>
+        <p>检查 4 h 连续运行是否通过、是否至少还有 2 周余量、核心链路是否稳定；通过后功能冻结。若仍有余量，W7 起按优先级叠加 D4-Pro。</p>
+        <span class="branch">通过且余 2 周 → 升级 1→2→3 叠加；引入回归立即回退</span>
+      </article>
+    </div>
+    <div class="backup-rail" aria-label="闸门后的备用路线">
+      <div class="backup-col"><span>W4 FAIL → OVERRIDE</span><h4>D4-Lite 保交付</h4><p>3 线程 / 5 状态；GPIO 开关 + 300 ms 启动屏蔽；P 4.0/4.5 W，T 45/55 °C；无温升速率、无串口设阈值；T &lt; 50 °C 才允许手动复位；6 周 + 1 周缓冲，成本约 100～200 元。</p></div>
+      <div class="backup-col"><span>DEFAULT · 11 WEEKS</span><h4>D4+ 基准主线</h4><p>4 线程 / 8 状态；PWM 200 ms 软启动、电-热联合、温升速率、3 次确认、手动复位、RAM 事件记录；成本约 150～300 元。本页所有演示默认按 D4+。</p></div>
+      <div class="backup-col"><span>W6 PASS + 2 WEEKS BUFFER</span><h4>D4-Pro 可插拔增强</h4><p>在 D4+ 上按 1→2→3 叠加：① ALERT 快速关断 + 负载端 10 kΩ/10 kΩ 分压 Vload 回读；② 5 类故障辨识；③ 分段反时限 + 热趋势 Tpre；④ AT24C02 可选。每加一项必须回归测试。</p></div>
+    </div>
+    <p class="plan-note"><strong>执行节奏：</strong>W9 文档冻结，W10 视频，W11 上传与缓冲；初赛计划书和视频截止 <strong>2027-03-11 20:00</strong>，且不出现院校、教师、学生个人信息。D4-Pro 不是另一套方案，而是 D4+ 上可关闭的规则模块，任何情况下都能退回 D4+ 保守保护。</p>
+    <!-- CH9_FOOT -->
+  </div>
+</section>
+
+<!-- ================= 10 风险预案 ================= -->
+<section class="slide chapter" id="ch10" data-slide="10">
+  <div class="chapter-wrap">
+    <header class="ch-head">
+      <div class="ch-num"><b>10</b>CHAPTER</div>
+      <h2 class="ch-title">风险预案<small>先保核心链路，再考虑扩展功能</small></h2>
+      <p class="ch-claim">任何新增功能都不得破坏“测量—判断—切断—复位”的完整性。</p>
+    </header>
+    <div class="risk-grid">
+      <div>
+        <p class="table-tip">左右滑动查看完整表格</p>
+        <div class="table-scroll">
+        <table class="risk-table" aria-label="主要风险与应对">
+          <thead><tr><th>风险</th><th>等级</th><th>影响</th><th>预案</th></tr></thead>
+          <tbody>
+            <tr><td><b>R1</b>INA226 缺货/损坏</td><td><span class="risk-level high">中高</span></td><td>无法测电流/功率</td><td>备用 INA219/INA260 模块；软件抽象电流/电压读取接口，更换器件只改驱动。</td></tr>
+            <tr><td><b>R2</b>SHT30 缺货</td><td><span class="risk-level">中</span></td><td>无法测温度</td><td>备用 SHT31 或 DS18B20；温度接口抽象，更换传感器只改驱动。</td></tr>
+            <tr><td><b>R3</b>MOSFET 发热/误导通</td><td><span class="risk-level high">中高</span></td><td>负载无法切断或器件损坏</td><td>选低 Rds(on) 型号，加 100 Ω 栅极电阻、10 kΩ 下拉、1N5819 续流与 2 A 保险丝。</td></tr>
+            <tr><td><b>R4</b>测温位置不准</td><td><span class="risk-level">中</span></td><td>温度滞后或偏高</td><td>传感器贴近负载/热源，加导热硅脂或固定座，实测标定并做 5 点中值滤波。</td></tr>
+            <tr><td><b>R5</b>时间不足</td><td><span class="risk-level high">中高</span></td><td>功能做不完</td><td>W4/W6 闸门触发分支：砍事件记录、软启动、上位机命令或切 D4-Lite，保留测量、预警、切断、复位。</td></tr>
+            <tr><td><b>R6</b>同质化质疑</td><td><span class="risk-level">中</span></td><td>答辩创新性不足</td><td>强调电-热联合判据、分级保护、本地独立运行和前期基础；不宣称首创，用测试记录回应。</td></tr>
+            <tr><td><b>R7</b>匿名违规</td><td><span class="risk-level high">低概率高影响</span></td><td>材料被判违规</td><td>计划书、网页、视频逐项检查；不出现院校、教师、队员姓名与联系方式；正式材料使用匿名版本。</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="risk-guard"><strong>兜底原则：</strong>先保证“启动—采样—预警—跳闸—闭锁—手动复位—冷却”主链路可演示，再叠加 D4-Pro 反时限/分类；如果新增规则引入回归，立即回退到上一个稳定版本。测试与演示台都只使用 5 V 限流电源，不接市电。</div>
+      </div>
+      <aside class="matrix-card">
+        <h3>风险矩阵</h3>
+        <p>纵轴：影响程度（低 / 中 / 高）；横轴：发生概率（低 / 中 / 高）。编号对应左表 R1–R7。</p>
+        <div class="risk-matrix" aria-label="风险矩阵：影响与概率">
+          <div class="rm-axis">影响 / 概率</div><div class="rm-head">低</div><div class="rm-head">中</div><div class="rm-head">高</div>
+          <div class="rm-axis">高</div><div class="rm-cell high"><span class="rm-tag">R7</span></div><div class="rm-cell high"><span class="rm-tag">R1</span><span class="rm-tag">R3</span><span class="rm-tag">R5</span></div><div class="rm-cell"></div>
+          <div class="rm-axis">中</div><div class="rm-cell low"></div><div class="rm-cell mid"><span class="rm-tag">R2</span><span class="rm-tag">R4</span><span class="rm-tag">R6</span></div><div class="rm-cell mid"></div>
+          <div class="rm-axis">低</div><div class="rm-cell low"></div><div class="rm-cell low"></div><div class="rm-cell mid"></div>
+        </div>
+        <p class="risk-guard">风险矩阵为团队主观评估，用于安排预案优先级，不是实测概率。</p>
+      </aside>
+    </div>
+    <!-- CH10_FOOT -->
+  </div>
+  <div class="closing">
+    <div>
+      <span class="eyebrow" style="color:rgba(247,242,232,.5)">END OF REPORT / THANK YOU</span>
+      <h3>先让 5 V 的保护闭环<br>真正跑通、可测、可解释。</h3>
+      <p>欢迎老师和同学对方案取舍、保护判据、测试方法与 11 周计划提出建议。</p>
+    </div>
+    <div class="closing-actions">
+      <a class="btn btn-signal" href="assets/d4-plan.pdf" target="_blank" rel="noopener">下载计划书 PDF</a>
+      <a class="btn btn-outline-light" href="https://github.com/orion291/d4-et-protection-demo" target="_blank" rel="noopener">GitHub 仓库</a>
+      <button class="btn btn-outline-light" data-go="cover" type="button">回到封面</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 附录（不计章） ================= -->
+<section class="appendix" id="appendix" data-slide="appendix">
+  <div class="chapter-wrap">
+    <h2>附录 · 设计说明与资料</h2>
+    <p>不计入 10 章汇报；供会前准备、会后查阅与复现实验使用。</p>
+    <details open>
+      <summary>交互模型与仿真边界</summary>
+      <div>
+        <p>本页是<strong>交互演示模型</strong>，用于向老师说明 D4+ 的系统方案、状态机与保护判据；所有读数、波形和响应时间均为<strong>仿真输出，不是实物测试记录</strong>。页面中的性能数值均来自计划书，标注为“设计目标 / 拟验证”。</p>
+        <ul>
+          <li>电学模型：<code>P = V × I</code>，V 以 5 V 为基准并带小幅采样波动；负载电流由滑杆或场景给定。</li>
+          <li>热学模型：一阶热模型 <code>C·dT/dt = P_heat − (T − T_amb)/R_th</code>；正常负载温升温和，堵转/接触不良/过载时增大热输入。</li>
+          <li>状态机按仿真时间运行，支持 1× / 10× / 30× 倍速；倍速只是演示加速，不代表实际响应时间。动作延时、连续确认与 D4-Pro 反时限均按仿真时间计算。</li>
+          <li>故障注入：短路瞬时抬升电流；SHT30 / INA226 掉线模拟 I2C 无应答；D4-Pro 在关断后仍读到 Vload &gt; 1 V 时追加“功率级异常”。</li>
+          <li>手动复位条件：D4+ / D4-Pro 需 T 降到跳闸阈值减 5 °C（默认 50 °C）以下且无传感器故障；D4-Lite 同样要求 T &lt; 50 °C 且故障消除。</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>参考资料与调研来源</summary>
+      <div>
+        <ul>
+          <li>STMicroelectronics. STM32F407VE 数据手册与产品页（Cortex-M4 168 MHz，512 KB Flash，192 KB SRAM）。</li>
+          <li>Texas Instruments. INA226 36 V、16 位、I2C 输出电流/电压/功率监测器（含 ALERT）数据手册。</li>
+          <li>Sensirion. SHT30-DIS-B 温湿度传感器数据手册。</li>
+          <li>RT-Thread. RT-Thread 编程手册 UM4003 与 API 参考手册。</li>
+          <li>GB 14287.3—2014《电气火灾监控系统 第 3 部分：测温式电气火灾监控探测器》；T/CSEE 0277—2021《有源低压直流配电系统保护与配合设计规范》。</li>
+          <li>全国大学生电子设计竞赛公开赛题资料：2019 年 C 题、2023 年 J 题、2024 年 B 题；重庆市大学生单片机应用设计竞赛近两届公开报道与团队调研整理（仅用于背景论证）。</li>
+          <li>团队前期资料：《0～1 V 直流电压测量系统第二次考核资料》，2026。</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>D4+ / D4-Lite / D4-Pro 快速对照</summary>
+      <div>
+        <ul>
+          <li><strong>D4+（默认主线）</strong>：4 线程 / 8 状态；P 预警 4.0 W、跳闸 5.0 W；T 预警 45 °C、跳闸 55 °C；温升速率 5 °C/min；3 次确认；500 ms 屏蔽；200 ms PWM 软启动；P 4.0/5.0 W；UART1 遥测 + RAM 20 条事件；成本约 150～300 元。</li>
+          <li><strong>D4-Lite（W4 未通时启用）</strong>：3 线程 / 5 状态；P 4.0/4.5 W；T 45/55 °C；GPIO 开关 + 300 ms 启动屏蔽；无 PWM 软启动、无电-热联合、无温升速率、无事件记录、无串口设阈值；T &lt; 50 °C 才允许手动复位；6 周 + 1 周缓冲；成本约 100～200 元。</li>
+          <li><strong>D4-Pro（W6 通过且余 2 周后叠加）</strong>：在 D4+ 上增加 ALERT EXTI 快速关断、负载端 10 kΩ/10 kΩ 分压 Vload 回读、5 类故障辨识（过载/短路/接触发热/传感器故障/功率级异常）、分段反时限（1.0–1.1× 约 30 s；1.1–1.25× 约 10 s；1.25–1.4× 约 3 s；&gt;1.4× ≤ 1 s）与热趋势 Tpre = T + (dT/dt)×10 s；成本约 250～350 元。</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>仓库文档与离线使用</summary>
+      <div>
+        <p>仓库内 <a href="DESIGN.md">DESIGN.md</a> 记录视觉方向、信息架构、交互模型、状态机与仿真边界；<a href="README.md">README.md</a> 记录打开方式、GitHub Pages 部署与验证结果。</p>
+        <p>离线使用：保持 <code>index.html</code> 与 <code>assets/</code> 在同一目录，双击 <code>index.html</code> 即可打开；页面不依赖 CDN、外部字体或构建工具。</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span><b>D4+｜5 V 低压直流负载电热联测与分级保护装置</b> · 组会汇报展示</span>
+    <span>交互演示模型｜仿真数据，非实测记录 · 仅面向 5 V 低压直流负载，不接市电</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pad2 = n => String(n).padStart(2,'0');
+
+/* ============================================================
+   1. 章节导航 / 汇报模式
+   ============================================================ */
+const slides = $$('.slide');
+const coverSlides = ['cover','1','2','3','4','5','6','7','8','9','10'];
+const chapterShort = {1:'项目概述',2:'需求分析与应用场景',3:'研究现状',4:'总体方案',5:'硬件设计',6:'软件设计',7:'创新点',8:'测试验证',9:'进度计划',10:'风险预案'};
+const presentBtn = $('#presentBtn');
+const presentBar = $('#presentBar');
+const presentPg = $('#presentPg');
+const presentPrev = $('#presentPrev');
+const presentNext = $('#presentNext');
+const presentExit = $('#presentExit');
+let presenting = false;
+let currentSlide = 'cover';
+let returnChapter = null;
+
+function slideById(id){ return document.getElementById(id === 'cover' ? 'cover' : 'ch' + id); }
+function setActiveNav(id){
+  $$('#chapterNav button').forEach(b=>{
+    const on = b.dataset.go === String(id);
+    b.classList.toggle('is-active', on);
+    if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+}
+function updatePresentBar(){
+  const idx = coverSlides.indexOf(String(currentSlide));
+  if(currentSlide === 'cover') presentPg.innerHTML = '<b>封面</b> / 10 章';
+  else presentPg.innerHTML = '<b>' + pad2(Number(currentSlide)) + '</b> / 10 章';
+  presentPrev.disabled = idx <= 0;
+  presentNext.disabled = idx >= coverSlides.length - 1;
+  presentNext.textContent = idx >= coverSlides.length - 1 ? '已到末尾' : '下一章 →';
+}
+function showSlide(id){
+  if(id !== 'cover' && !document.getElementById('ch' + id)) id = 'cover';
+  slides.forEach(s=>{ s.hidden = s.dataset.slide !== String(id); });
+  currentSlide = String(id);
+  setActiveNav(currentSlide);
+  updatePresentBar();
+  window.scrollTo(0,0);
+  if(currentSlide === '4') requestAnimationFrame(()=>{ resizeCanvas(); drawWave(); });
+}
+function enterPresent(startId){
+  presenting = true;
+  document.body.classList.add('presenting');
+  presentBar.hidden = false;
+  presentBtn.textContent = '退出汇报';
+  showSlide(startId || currentSlide || 'cover');
+}
+function exitPresent(){
+  presenting = false;
+  document.body.classList.remove('presenting');
+  presentBar.hidden = true;
+  presentBtn.textContent = '汇报模式';
+  slides.forEach(s=>{ s.hidden = false; });
+  const target = currentSlide;
+  requestAnimationFrame(()=>{
+    if(target === 'cover') window.scrollTo({top:0, behavior:'auto'});
+    else {
+      const el = slideById(target);
+      if(el) el.scrollIntoView({behavior:'auto', block:'start'});
+    }
+    updateActiveOnScroll();
+  });
+}
+function stepPresent(delta){
+  const idx = coverSlides.indexOf(String(currentSlide));
+  const next = idx + delta;
+  if(next < 0 || next >= coverSlides.length) return;
+  showSlide(coverSlides[next]);
+}
+function goTo(id, opts={}){
+  id = String(id);
+  if(id === 'appendix') id = '10';
+  if(presenting){ showSlide(id); }
+  else if(id === 'cover'){
+    window.scrollTo({top:0, behavior:'smooth'});
+    currentSlide = 'cover'; setActiveNav('cover');
+  } else {
+    const el = slideById(id);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  if(opts.moduleFocus){
+    setTimeout(()=>selectModule(opts.moduleFocus), presenting ? 220 : 620);
+  }
+}
+presentBtn.addEventListener('click', ()=>{ presenting ? exitPresent() : enterPresent(currentSlide); });
+$('#startReportBtn').addEventListener('click', ()=>enterPresent('cover'));
+presentPrev.addEventListener('click', ()=>stepPresent(-1));
+presentNext.addEventListener('click', ()=>stepPresent(1));
+presentExit.addEventListener('click', exitPresent);
+$$('#chapterNav button').forEach(b=>b.addEventListener('click', ()=>goTo(b.dataset.go)));
+
+let scrollTick = false;
+function updateActiveOnScroll(){
+  if(presenting) return;
+  const probe = window.scrollY + Math.min(140, window.innerHeight * 0.28);
+  let cur = 'cover';
+  slides.forEach(s=>{
+    const top = s.getBoundingClientRect().top + window.scrollY;
+    if(top <= probe) cur = s.dataset.slide;
+  });
+  if(cur !== currentSlide){
+    currentSlide = cur;
+    setActiveNav(cur);
+  }
+}
+window.addEventListener('scroll', ()=>{
+  if(scrollTick) return;
+  scrollTick = true;
+  requestAnimationFrame(()=>{ scrollTick = false; updateActiveOnScroll(); });
+}, {passive:true});
+
+document.addEventListener('keydown', (e)=>{
+  if(!presenting) return;
+  const el = e.target;
+  const tag = (el && el.tagName ? el.tagName : '').toLowerCase();
+  if(tag === 'input' || tag === 'select' || tag === 'textarea' || (el && el.isContentEditable)) return;
+  if(e.key === 'PageDown'){ e.preventDefault(); stepPresent(1); }
+  else if(e.key === 'PageUp'){ e.preventDefault(); stepPresent(-1); }
+  else if(e.key === 'Escape'){ e.preventDefault(); exitPresent(); }
+});
+
+/* global data-go buttons (cover actions, sync etc.) */
+document.addEventListener('click', (e)=>{
+  const target = e.target.closest ? e.target.closest('[data-go]') : null;
+  if(!target) return;
+  if(target.tagName === 'A' && target.getAttribute('href') && target.getAttribute('href').startsWith('#')) e.preventDefault();
+  goTo(target.dataset.go, {moduleFocus: target.dataset.moduleFocus || null});
+});
+
+/* chapter footer navigation, generated once */
+(function buildFooters(){
+  $$('section.chapter').forEach(sec=>{
+    const id = sec.dataset.slide;
+    const wraps = Array.from(sec.children).filter(c=>c.classList.contains('chapter-wrap'));
+    const wrap = wraps[wraps.length - 1];
+    if(!wrap) return;
+    const foot = document.createElement('div');
+    foot.className = 'ch-foot';
+    const prevBtn = id === '1'
+      ? '<button class="btn btn-small btn-outline-dark" type="button" data-go="cover">← 封面</button>'
+      : '<button class="btn btn-small btn-outline-dark" type="button" data-go="' + (Number(id)-1) + '">← 上一章</button>';
+    const nextBtn = id === '10'
+      ? '<button class="btn btn-small btn-outline-dark" type="button" data-go="cover">回到封面</button>'
+      : '<button class="btn btn-small btn-signal" type="button" data-go="' + (Number(id)+1) + '">下一章 →</button>';
+    foot.innerHTML = '<span class="foot-label">' + pad2(Number(id)) + ' / 10 · ' + (chapterShort[id] || '') + '</span><div class="ch-foot-actions">' + prevBtn + nextBtn + '</div>';
+    wrap.appendChild(foot);
+  });
+})();
+
+/* ============================================================
+   2. 交互样机：配置、状态与仿真
+   ============================================================ */
+const MODES = {
+  'D4+': {
+    label:'D4+ 基准', threads:4, pWarn:4.0, pTrip:5.0, tWarn:45, tTrip:55, rate:5,
+    confirm:3, startupMask:0.5, softStart:0.2, resetTemp:50, maxI:1.5,
+    states:['INIT','SELF_TEST','IDLE','SOFT_START','RUNNING','WARNING','TRIPPED','COOLDOWN'],
+    note:'D4+ · 4 线程 / 8 状态'
+  },
+  'D4-Lite': {
+    label:'D4-Lite 简化', threads:3, pWarn:4.0, pTrip:4.5, tWarn:45, tTrip:55, rate:null,
+    confirm:3, startupMask:0.3, softStart:0, resetTemp:50, maxI:1.5,
+    states:['INIT','IDLE','RUNNING','WARNING','TRIPPED'],
+    note:'D4-Lite · 3 线程 / 5 状态'
+  },
+  'D4-Pro': {
+    label:'D4-Pro 优化', threads:4, pWarn:4.0, pTrip:5.0, tWarn:45, tTrip:55, rate:5,
+    confirm:3, startupMask:0.5, softStart:0.2, resetTemp:50, maxI:1.5,
+    states:['INIT','SELF_TEST','IDLE','SOFT_START','RUNNING','WARNING','TRIPPED','COOLDOWN'],
+    note:'D4-Pro · 8 状态 + 反时限 / 回读'
+  }
+};
+const STATE_CN = {
+  INIT:'初始化', SELF_TEST:'自检', IDLE:'待机', SOFT_START:'软启动',
+  RUNNING:'运行', WARNING:'预警', TRIPPED:'跳闸闭锁', COOLDOWN:'冷却确认'
+};
+const STATE_HINT = {
+  INIT:'上电初始化硬件与 OLED，负载保持关闭。',
+  SELF_TEST:'检查 INA226 / SHT30 应答并读取零点；失败则进入 TRIPPED。',
+  IDLE:'负载关闭，等待按键或上位机启动。',
+  SOFT_START:'PWM 在 200 ms 内从 0 斜坡到 100%，同时屏蔽启动浪涌判断。',
+  RUNNING:'100 ms 周期采样，执行滤波与分级保护判断。',
+  WARNING:'超预警但未达切断条件：蜂鸣器间歇提示、OLED 显示原因，负载继续供电。',
+  TRIPPED:'故障切断并闭锁，负载保持关闭；必须满足回差与无传感器故障后手动复位。',
+  COOLDOWN:'复位检查中：负载保持关闭，满足条件后回到 IDLE。'
+};
+const SCENARIOS = {
+  normal:  {label:'正常启动', loadI:0.50, ambient:25, speed:1,  heatExtra:0,    autoStart:true},
+  overload:{label:'过载预警→跳闸', loadI:1.12, ambient:25, speed:2, heatExtra:0,    autoStart:true},
+  stall:   {label:'风扇堵转（温升速率）', loadI:0.72, ambient:28, speed:30, heatExtra:1.6, startT:42, autoStart:1.9},
+  overtemp:{label:'缓升过温', loadI:0.35, ambient:30, speed:30, heatExtra:1.17, startT:49, autoStart:1.9},
+  short:   {label:'短路', loadI:1.70, ambient:25, speed:5, heatExtra:0, vloadFault:true, autoStart:true},
+  'sht-fail':{label:'SHT30 掉线', loadI:0.50, ambient:25, speed:4, heatExtra:0, autoStart:true, fault:{type:'sht', delay:2.0}},
+  'ina-fail':{label:'INA226 掉线', loadI:0.50, ambient:25, speed:4, heatExtra:0, autoStart:true, fault:{type:'ina', delay:2.0}},
+  contact: {label:'接触不良发热', loadI:0.56, ambient:32, speed:30, heatExtra:1.5, startT:43, autoStart:1.9}
+};
+const RING_POS = {
+  power:[74,249], ina226:[249,179], fuse:[376,176], load:[635,184],
+  sht30:[561,288], mosfet:[596,384], mcu:[298,391], hmi:[260,285]
+};
+const MODULE_INFO = {
+  power:{title:'USB 5 V 输入', tag:'5 V / 2 A 适配器 · 不接市电', body:'为整条功率路径与主控供电；若负载电流超过 PC USB 口能力，改用 5 V / 2 A 适配器，PC 只通过 USB-TTL 收数据。'},
+  ina226:{title:'INA226 高侧采样', tag:'I2C 0x40 · 0.05 Ω / 1 W / 1%', body:'串联在 5 V 高侧，测分流电压与母线电压，经内部乘法器给出功率；1.5 A 时压降 75 mV，功耗约 0.1125 W，低于满量程并留有功率余量。IN+/IN− 采用开尔文接法。'},
+  fuse:{title:'2 A 保险丝', tag:'电源入口 · 硬件兜底', body:'软件保护失效时的最后一道保护，串联在 5 V 入口；演示模型只显示电流是否超过 1.5 A 设计边界，不模拟保险丝熔断。'},
+  load:{title:'5 V 负载', tag:'小风扇 / LED 灯串 / USB 小执行器', body:'正常 0.1～1.5 A；风扇属于感性负载，两端反并联 1N5819 续流二极管抑制关断尖峰。风扇堵转或接插件接触不良时，热输入增加而功率未必超限。'},
+  sht30:{title:'SHT30 测温', tag:'I2C 0x44 · 贴近负载', body:'数字温湿度输出，典型温度精度 ±0.2 °C；软件读取后做 5 点中值滤波和滑动平均，温升速率用 2 s 窗口计算。安装时贴近负载或散热片，避免被主控/LDO 直接烘烤。'},
+  mosfet:{title:'Q1 低侧 N-MOSFET', tag:'PA6 / TIM3_CH1 · 100 Ω 栅极 · 10 kΩ 下拉', body:'负载开关放在低侧，N 沟道 MOSFET 可由 MCU 直接驱动；栅极经 100 Ω 驱动，10 kΩ 下拉防止上电误导通。软件通过 PWM 在 200 ms 内从 0 斜坡到 100%。'},
+  mcu:{title:'STM32F407VET6', tag:'168 MHz · 4 业务线程 · 8 状态', body:'运行 RT-Thread 标准版与 4 个业务线程：protect_thread 优先级 8 最高，sensor_thread 10、hmi_thread 12、comm_thread 14；共享数据经消息队列、信号量与互斥量传递。'},
+  hmi:{title:'OLED / 按键 / 蜂鸣器', tag:'I2C 0x3C · PE0 / PE1 / PE2', body:'0.96 寸 SSD1306 OLED 显示 V、I、P、T、状态与故障码；两个按键用于阈值设置和手动复位/启动；有源蜂鸣器在 WARNING 间歇提示、TRIPPED 故障提示。'}
+};
+
+let mode = 'D4+';
+let cfg = MODES[mode];
+let speed = 1;
+let paused = false;
+let scenario = {id:'normal', heatExtra:0, vloadFault:false};
+let sim = null;
+let pendingStartAt = null;
+let pendingFault = null;
+let pendingProReadback = null;
+let nextSample = 0.1;
+const RTH = 20, CTH = 6;
+
+function avg(arr){ if(!arr.length) return 0; let s=0; for(const v of arr) s+=v; return s/arr.length; }
+function median(arr){ if(!arr.length) return 0; const a=arr.slice().sort((x,y)=>x-y); const m=Math.floor(a.length/2); return a.length%2 ? a[m] : (a[m-1]+a[m])/2; }
+function formatTime(t){
+  const m = Math.floor(t/60);
+  const s = t - m*60;
+  return pad2(m) + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+}
+function freshSim(){
+  return {
+    time:0, state:'INIT', phaseStart:0, loadI:0.5, ambient:25, T:25,
+    V:5, I:0, P:0, Vf:5, If:0, Pf:0, Tf:25, dTdt:0,
+    vBuf:[], iBuf:[], pBuf:[], tBuf:[], tHist:[],
+    events:[], wave:[],
+    sensorFail:{sht:false, ina:false}, failStart:{sht:null, ina:null},
+    warnReasons:[], warnKey:'',
+    confirmP:0, confirmT:0, confirmI:0, confirmComb:0, confirmRate:0, confirmTrend:0,
+    invAccum:0, invLimit:30,
+    tripCode:null, tripLabel:'', tripModule:'load',
+    startupMaskUntil:0, vload:0, buzzer:'静默', lastWarnLog:0
+  };
+}
+
+const stateTrack = $('#stateTrack');
+const eventRows = $('#eventRows');
+const benchSvg = $('#benchSvg');
+const liveDot = $('#liveDot');
+const toastEl = $('#toast');
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 3200);
+}
+
+function addEvent(label, kind){
+  if(!sim) return;
+  kind = kind || 'info';
+  sim.events.unshift({
+    t:sim.time, state:sim.state, label:label, kind:kind,
+    V:sim.Vf, I:sim.If, P:sim.Pf, T:sim.Tf, inaBad:sim.sensorFail.ina, shtBad:sim.sensorFail.sht
+  });
+  if(sim.events.length > 20) sim.events.pop();
+  renderEvents();
+}
+function fmtOrDash(v, ok, digits){
+  if(!ok) return '--';
+  return Number(v).toFixed(digits);
+}
+function renderEvents(){
+  if(!eventRows) return;
+  if(!sim || !sim.events.length){
+    eventRows.innerHTML = '<tr><td colspan="7" class="event-empty">运行仿真后，这里记录状态变化、预警与跳闸事件。</td></tr>';
+    return;
+  }
+  eventRows.innerHTML = sim.events.map(ev=>{
+    const st = ev.state.replace('SOFT_START','SOFT');
+    const v = fmtOrDash(ev.V, !ev.inaBad, 2);
+    const i = fmtOrDash(ev.I, !ev.inaBad, 2);
+    const p = fmtOrDash(ev.P, !ev.inaBad, 2);
+    const t = fmtOrDash(ev.T, !ev.shtBad, 1);
+    return '<tr data-kind="' + ev.kind + '"><td>' + ev.t.toFixed(1) + '</td><td>' + st + '</td><td>' + v + '</td><td>' + i + '</td><td>' + p + '</td><td>' + t + '</td><td>' + ev.label + '</td></tr>';
+  }).join('');
+}
+
+function updateStateTrack(){
+  const states = cfg.states;
+  stateTrack.classList.toggle('is-lite', states.length === 5);
+  stateTrack.innerHTML = states.map(st=>{
+    const cls = 'state-step' + (st === 'TRIPPED' ? ' is-trip' : '');
+    return '<div class="' + cls + '" data-state="' + st + '"><b>' + st + '</b><span>' + (STATE_CN[st] || '') + '</span></div>';
+  }).join('');
+  $('#stateCount').textContent = states.length + ' 状态';
+}
+function syncCurrentState(){
+  if(!sim) return;
+  $$('.state-step', stateTrack).forEach(el=>{
+    el.classList.toggle('is-current', el.dataset.state === sim.state);
+  });
+}
+
+function updateThresholdLabels(){
+  $('#pWarnText').textContent = '预警 ' + cfg.pWarn.toFixed(1) + ' W';
+  $('#pTripText').textContent = (mode === 'D4-Pro' ? '反时限基准 ' : '跳闸 ') + cfg.pTrip.toFixed(1) + ' W';
+  $('#tWarnText').textContent = '预警 ' + cfg.tWarn + ' °C';
+  $('#tTripText').textContent = '跳闸 ' + cfg.tTrip + ' °C';
+  $('#markPWarn').style.left = clamp(cfg.pWarn / 7.5 * 100, 0, 100) + '%';
+  $('#markPTrip').style.left = clamp(cfg.pTrip / 7.5 * 100, 0, 100) + '%';
+  $('#markTWarn').style.left = clamp(cfg.tWarn / 80 * 100, 0, 100) + '%';
+  $('#markTTrip').style.left = clamp(cfg.tTrip / 80 * 100, 0, 100) + '%';
+}
+
+function setState(next, logLabel, kind){
+  if(!sim || sim.state === next) return;
+  sim.state = next;
+  sim.phaseStart = sim.time;
+  if(logLabel) addEvent(logLabel, kind || 'info');
+  syncCurrentState();
+}
+function startLoad(){
+  if(!sim || sim.state !== 'IDLE') return;
+  sim.confirmP = sim.confirmT = sim.confirmI = sim.confirmComb = sim.confirmRate = sim.confirmTrend = 0;
+  sim.invAccum = 0;
+  if(sim.state === 'IDLE'){
+    sim.confirmP = sim.confirmT = sim.confirmI = sim.confirmComb = sim.confirmRate = sim.confirmTrend = 0;
+    sim.lastWarnLog = 0;
+  }
+  if(mode === 'D4-Lite'){
+    sim.state = 'RUNNING';
+    sim.phaseStart = sim.time;
+    sim.startupMaskUntil = sim.time + cfg.startupMask;
+    addEvent('启动 · 300 ms 启动屏蔽（GPIO 开关）', 'info');
+  } else {
+    sim.state = 'SOFT_START';
+    sim.phaseStart = sim.time;
+    sim.startupMaskUntil = sim.time + cfg.startupMask;
+    addEvent('启动 · PWM 200 ms 软启动 / 500 ms 屏蔽', 'info');
+  }
+  paused = false;
+  syncPauseButton();
+  syncCurrentState();
+}
+function stopLoad(){
+  if(!sim) return;
+  if(['SOFT_START','RUNNING','WARNING'].includes(sim.state)){
+    setState('IDLE', '手动停止 · 负载关闭', 'info');
+    sim.vload = 0;
+  }
+}
+function trip(code, label, module){
+  if(!sim || sim.state === 'TRIPPED') return;
+  sim.state = 'TRIPPED';
+  sim.phaseStart = sim.time;
+  sim.tripCode = code;
+  sim.tripLabel = label;
+  sim.tripModule = module || 'load';
+  sim.warnReasons = [];
+  sim.warnKey = '';
+  sim.lastWarnLog = 0;
+  sim.confirmP = sim.confirmT = sim.confirmI = sim.confirmComb = sim.confirmRate = sim.confirmTrend = 0;
+  sim.invAccum = 0;
+  sim.vload = scenario.vloadFault ? 5.0 : 0;
+  addEvent('切断并闭锁 · ' + label, 'trip');
+  if(mode === 'D4-Pro' && code === 'SHORT' && scenario.vloadFault){
+    pendingProReadback = sim.time + 0.35;
+  }
+  syncCurrentState();
+  paused = false;
+  syncPauseButton();
+}
+
+function handleSensorFail(){
+  if(!sim) return false;
+  const keys = ['sht','ina'];
+  for(const k of keys){
+    if(!sim.sensorFail[k]) continue;
+    if(sim.failStart[k] === null){
+      sim.failStart[k] = sim.time;
+      addEvent((k === 'sht' ? 'SHT30' : 'INA226') + ' 无应答 · 2 s 故障计时开始', 'warn');
+    }
+    if(sim.time - sim.failStart[k] >= 2){
+      trip('SENSOR', '传感器故障 · ' + (k === 'sht' ? 'SHT30' : 'INA226'), k === 'sht' ? 'sht30' : 'ina226');
+      if(k === 'ina') sim.failStart.ina = null;
+      return true;
+    }
+  }
+  return false;
+}
+function updateFilters(){
+  sim.vBuf.push(sim.V); if(sim.vBuf.length > 5) sim.vBuf.shift();
+  sim.iBuf.push(sim.I); if(sim.iBuf.length > 5) sim.iBuf.shift();
+  sim.pBuf.push(sim.P); if(sim.pBuf.length > 5) sim.pBuf.shift();
+  sim.tBuf.push(sim.T); if(sim.tBuf.length > 5) sim.tBuf.shift();
+  sim.Vf = avg(sim.vBuf);
+  sim.If = avg(sim.iBuf);
+  sim.Pf = avg(sim.pBuf);
+  const tm = median(sim.tBuf);
+  sim.Tf = sim.Tf * 0.45 + tm * 0.55;
+  sim.tHist.push({t:sim.time, T:sim.Tf});
+  while(sim.tHist.length && sim.tHist[0].t < sim.time - 2.4) sim.tHist.shift();
+  let old = null;
+  for(const p of sim.tHist){ if(p.t >= sim.time - 2.0){ old = p; break; } }
+  if(!old) old = sim.tHist[0];
+  if(old && sim.time - old.t > 0.4){
+    sim.dTdt = clamp((sim.Tf - old.T) / (sim.time - old.t) * 60, -99, 99);
+  } else {
+    sim.dTdt = 0;
+  }
+}
+function bumpConfirm(key, cond){
+  if(cond){
+    sim[key] = (sim[key] || 0) + 1;
+    return sim[key] >= cfg.confirm;
+  }
+  sim[key] = 0;
+  return false;
+}
+function evaluateSample(){
+  if(!sim) return;
+  // trend history for chart
+  sim.wave.push({t:sim.time, P:sim.Pf, T:sim.Tf, state:sim.state});
+  if(sim.wave.length > 720) sim.wave.shift();
+
+  if(sim.state === 'INIT'){
+    if(sim.time - sim.phaseStart >= 0.55){
+      if(mode === 'D4-Lite'){
+        if(sim.sensorFail.sht || sim.sensorFail.ina){
+          trip('SENSOR', '上电检查失败 · 传感器无应答', sim.sensorFail.sht ? 'sht30' : 'ina226');
+        } else {
+          setState('IDLE', '上电初始化完成 · 进入 IDLE', 'ok');
+        }
+      } else {
+        setState('SELF_TEST', '自检 · 检查 INA226 / SHT30 应答', 'info');
+      }
+    }
+    return;
+  }
+  if(sim.state === 'SELF_TEST'){
+    if(sim.time - sim.phaseStart >= 0.55){
+      if(sim.sensorFail.sht || sim.sensorFail.ina){
+        trip('SENSOR', '自检失败 · 传感器无应答', sim.sensorFail.sht ? 'sht30' : 'ina226');
+      } else {
+        setState('IDLE', '自检通过 · 进入 IDLE', 'ok');
+      }
+    }
+    return;
+  }
+  if(sim.state === 'COOLDOWN'){
+    if(sim.time - sim.phaseStart >= 0.5){
+      setState('IDLE', '复位完成 · 负载保持关闭，等待重新启动', 'ok');
+      sim.tripCode = null; sim.tripLabel = ''; sim.tripModule = 'load';
+      sim.vload = 0;
+    }
+    return;
+  }
+  if(sim.state === 'TRIPPED') return;
+
+  // sensor fault watchdog (any active non-trip state)
+  if(handleSensorFail()) return;
+
+  if(sim.state === 'SOFT_START'){
+    if(sim.time - sim.phaseStart >= Math.max(0.05, cfg.softStart)){
+      setState('RUNNING', '软启动完成 · RUNNING', 'ok');
+    }
+    return;
+  }
+  if(sim.state !== 'RUNNING' && sim.state !== 'WARNING') return;
+  if(sim.time < sim.startupMaskUntil) return;
+  if(sim.sensorFail.sht || sim.sensorFail.ina) return;
+
+  // 1) over-current / short
+  if(bumpConfirm('confirmI', sim.If > cfg.maxI)){
+    trip('SHORT', '过流/短路 · I > 1.5 A', 'mosfet');
+    return;
+  }
+  // 2) power trip (D4-Pro inverse-time, others 3-sample confirm)
+  if(mode === 'D4-Pro'){
+    if(sim.Pf > cfg.pTrip + 0.02){
+      const ratio = sim.Pf / cfg.pTrip;
+      const limit = ratio > 1.4 ? 1.0 : ratio > 1.25 ? 3.0 : ratio > 1.1 ? 10.0 : 30.0;
+      if(Math.abs(sim.invLimit - limit) > 0.01){ sim.invLimit = limit; sim.invAccum = 0; }
+      sim.invAccum += 0.1;
+      if(sim.invAccum >= sim.invLimit - 1e-6){
+        trip('OVERLOAD', '过功率反时限 · ' + sim.invLimit.toFixed(0) + ' s', 'load');
+        return;
+      }
+    } else { sim.invAccum = 0; sim.invLimit = 30; }
+  } else {
+    if(bumpConfirm('confirmP', sim.Pf > cfg.pTrip)){
+      trip('OVERLOAD', '过功率 · P > ' + cfg.pTrip.toFixed(1) + ' W', 'load');
+      return;
+    }
+  }
+  // 3) over-temperature
+  if(bumpConfirm('confirmT', sim.Tf > cfg.tTrip)){
+    trip('OVERHEAT', '过温 · T > ' + cfg.tTrip + ' °C', 'sht30');
+    return;
+  }
+  // 4) combined electro-thermal (D4+ / Pro only)
+  if(mode !== 'D4-Lite'){
+    if(bumpConfirm('confirmComb', sim.Pf > cfg.pWarn && sim.Tf > cfg.tWarn)){
+      trip('COMBINED', '电-热联合异常 · P/T 同时超预警', 'load');
+      return;
+    }
+    // 5) rate of temperature rise
+    if(bumpConfirm('confirmRate', sim.Tf > cfg.tWarn && sim.dTdt > cfg.rate)){
+      trip('RATE', '温升速率异常 · > ' + cfg.rate + ' °C/min', 'sht30');
+      return;
+    }
+  } else {
+    sim.confirmComb = 0; sim.confirmRate = 0;
+  }
+  // 6) D4-Pro thermal trend
+  if(mode === 'D4-Pro'){
+    const tpre = sim.Tf + (sim.dTdt / 60) * 10;
+    if(bumpConfirm('confirmTrend', sim.Tf > cfg.tWarn && tpre > cfg.tTrip)){
+      trip('TREND', '热趋势 · Tpre ' + tpre.toFixed(1) + ' °C', 'sht30');
+      return;
+    }
+  } else { sim.confirmTrend = 0; }
+
+  // warning / recovery
+  const reasons = [];
+  if(sim.Pf > cfg.pWarn) reasons.push('功率 ' + sim.Pf.toFixed(1) + ' W');
+  if(sim.Tf > cfg.tWarn) reasons.push('温度 ' + sim.Tf.toFixed(1) + ' °C');
+  if(mode !== 'D4-Lite' && sim.Tf > cfg.tWarn - 2 && sim.dTdt > cfg.rate) reasons.push('温升速率 ' + sim.dTdt.toFixed(1) + ' °C/min');
+  sim.warnReasons = reasons;
+  const rateFlag = mode !== 'D4-Lite' && sim.Tf > cfg.tWarn - 2 && sim.dTdt > cfg.rate;
+  const coarseKey = (sim.Pf > cfg.pWarn ? 'P' : '') + (sim.Tf > cfg.tWarn ? 'T' : '') + (rateFlag ? 'R' : '') + '|' + Math.round(sim.Tf / 2) + '|' + Math.round(sim.dTdt / 2);
+  if(reasons.length){
+    if(sim.state === 'RUNNING'){
+      sim.state = 'WARNING';
+      sim.phaseStart = sim.time;
+      addEvent('预警 · ' + reasons.join(' / '), 'warn');
+      sim.warnKey = coarseKey;
+      sim.lastWarnLog = sim.time;
+      syncCurrentState();
+    } else if(coarseKey !== sim.warnKey && sim.time - sim.lastWarnLog >= 1.2){
+      addEvent('预警持续 · ' + reasons.join(' / '), 'warn');
+      sim.warnKey = coarseKey;
+      sim.lastWarnLog = sim.time;
+    }
+  } else if(sim.state === 'WARNING'){
+    const safeP = sim.Pf < cfg.pWarn - 0.15;
+    const safeT = sim.Tf < cfg.tWarn - 1.5;
+    const safeRate = mode === 'D4-Lite' || sim.dTdt < cfg.rate - 0.5;
+    if(safeP && safeT && safeRate){
+      setState('RUNNING', '预警解除 · 恢复 RUNNING', 'ok');
+      sim.warnKey = '';
+      sim.lastWarnLog = 0;
+    }
+  }
+}
+
+function applyPhysics(dt){
+  const active = ['SOFT_START','RUNNING','WARNING'].includes(sim.state);
+  let soft = 1;
+  if(sim.state === 'SOFT_START'){
+    soft = clamp((sim.time - sim.phaseStart) / Math.max(0.05, cfg.softStart), 0, 1);
+  }
+  const target = active ? sim.loadI : 0;
+  sim.I = target > 0 ? target * soft * (1 + (Math.random() - 0.5) * 0.012) : 0;
+  sim.V = Math.max(0, 4.98 - 0.045 * sim.I + (Math.random() - 0.5) * 0.008);
+  sim.P = sim.V * sim.I;
+  const connected = active && sim.I > 0.02;
+  const heat = connected ? (0.08 + 0.82 * sim.I * sim.I + (scenario.heatExtra || 0)) : 0;
+  const dT = (heat - (sim.T - sim.ambient) / RTH) / CTH;
+  sim.T = clamp(sim.T + dT * dt, -5, 115);
+  if(active){
+    sim.vload = sim.V * soft;
+  } else if(sim.state === 'TRIPPED'){
+    sim.vload = scenario.vloadFault ? 5.0 : 0;
+  } else {
+    sim.vload = 0;
+  }
+}
+
+function processPending(){
+  if(pendingProReadback !== null && sim.time >= pendingProReadback){
+    pendingProReadback = null;
+    if(sim.state === 'TRIPPED' && scenario.vloadFault && mode === 'D4-Pro'){
+      sim.tripCode = 'POWER_STAGE';
+      sim.tripLabel = '功率级异常 · Vload 回读 5.00 V';
+      sim.vload = 5.0;
+      addEvent('Vload 回读 5.00 V > 1 V · 功率级异常', 'trip');
+    }
+  }
+  if(pendingFault && !pendingFault.fired && sim.time >= pendingFault.at && sim.state !== 'TRIPPED'){
+    pendingFault.fired = true;
+    if(pendingFault.type === 'sht') sim.sensorFail.sht = true;
+    else sim.sensorFail.ina = true;
+  }
+  if(pendingStartAt !== null && sim.time >= pendingStartAt && sim.state === 'IDLE'){
+    pendingStartAt = null;
+    startLoad();
+  }
+}
+
+function tryReset(){
+  if(!sim) return;
+  if(sim.state !== 'TRIPPED'){
+    const text = '当前处于 ' + sim.state + '（' + STATE_CN[sim.state] + '），无需手动复位。';
+    toast(text);
+    return;
+  }
+  if(sim.sensorFail.sht || sim.sensorFail.ina){
+    toast('复位被拒绝：传感器故障未排除。');
+    addEvent('复位拒绝 · 传感器故障未排除', 'warn');
+    return;
+  }
+  const tooHot = mode === 'D4-Lite' ? sim.Tf >= cfg.resetTemp : sim.Tf > cfg.resetTemp + 0.05;
+  const resetCond = mode === 'D4-Lite' ? 'T < ' + cfg.resetTemp + ' °C' : 'T ≤ ' + cfg.resetTemp + ' °C';
+  if(tooHot){
+    const msg = '复位被拒绝：当前 ' + sim.Tf.toFixed(1) + ' °C 未满足 ' + resetCond + '，继续冷却后再试。';
+    toast(msg);
+    addEvent('复位拒绝 · T=' + sim.Tf.toFixed(1) + '°C 未满足 ' + resetCond, 'warn');
+    return;
+  }
+  sim.state = 'COOLDOWN';
+  sim.phaseStart = sim.time;
+  sim.warnReasons = [];
+  sim.warnKey = '';
+  addEvent('手动复位 · 进入 COOLDOWN 检查', 'ok');
+  toast('复位条件满足：进入 COOLDOWN，负载保持关闭。');
+  syncCurrentState();
+}
+
+function setSpeed(v, silent){
+  speed = Number(v) || 1;
+  $$('#speedSeg button').forEach(b=>b.classList.toggle('is-active', Number(b.dataset.speed) === speed));
+  if(!silent && sim) toast('仿真倍速已设为 ' + speed + '×（仅演示加速，不代表实测响应）。');
+}
+function syncPauseButton(){
+  const btn = $('#pauseBtn');
+  btn.textContent = paused ? '继续' : '暂停';
+  benchSvg.classList.toggle('is-paused', paused);
+}
+function syncControls(){
+  if(!sim) return;
+  $('#loadIRange').value = sim.loadI;
+  $('#loadIOut').textContent = sim.loadI.toFixed(2) + ' A';
+  $('#ambRange').value = sim.ambient;
+  $('#ambOut').textContent = sim.ambient.toFixed(0) + ' °C';
+  $$('#presetRow .chip').forEach(b=>b.classList.toggle('is-active', Math.abs(Number(b.dataset.preset) - sim.loadI) < 0.005));
+  $$('#speedSeg button').forEach(b=>b.classList.toggle('is-active', Number(b.dataset.speed) === speed));
+  $$('#scenarioRow [data-scenario]').forEach(b=>b.classList.toggle('is-active', b.dataset.scenario === scenario.id));
+  syncPauseButton();
+}
+function runScenario(id){
+  if(!SCENARIOS[id]) return;
+  const s = SCENARIOS[id];
+  scenario = {id:id, heatExtra:s.heatExtra || 0, vloadFault:!!s.vloadFault};
+  if(s.speed) setSpeed(s.speed, true);
+  sim = freshSim();
+  sim.loadI = s.loadI;
+  sim.ambient = s.ambient;
+  sim.T = s.startT != null ? s.startT : s.ambient;
+  sim.Tf = sim.T;
+  sim.V = 5; sim.Vf = 5;
+  sim.wave = [{t:0, P:0, T:sim.Tf, state:'INIT'}];
+  pendingStartAt = s.autoStart === true ? 1.55 : (typeof s.autoStart === 'number' ? s.autoStart : null);
+  pendingFault = s.fault ? {type:s.fault.type, at:1.2 + s.fault.delay, fired:false} : null;
+  pendingProReadback = null;
+  nextSample = 0.1;
+  paused = false;
+  syncControls();
+  addEvent('场景 · ' + s.label + ' / ' + speed + '×', 'info');
+  addEvent('上电 · INIT', 'info');
+  updateStateTrack();
+  updateThresholdLabels();
+  updateUI();
+  drawWave();
+}
+
+function switchMode(next, silent){
+  if(!MODES[next]) return;
+  mode = next;
+  cfg = MODES[mode];
+  $$('.mode-switch button').forEach(b=>b.classList.toggle('is-active', b.dataset.mode === mode));
+  $('#modeNote').textContent = cfg.note;
+  $('#proNote').hidden = mode !== 'D4-Pro';
+  $('#proReadback').hidden = mode !== 'D4-Pro';
+  $('#eventNote').textContent = mode === 'D4-Lite' ? '演示台代记 · D4-Lite 无事件记录' : (mode === 'D4-Pro' ? 'RAM 20 条 · D4-Pro 分类' : 'RAM 环形 20 条');
+  updateStateTrack();
+  updateThresholdLabels();
+  runScenario('normal');
+  if(!silent){
+    addEvent('切换方案 · ' + cfg.label, 'info');
+    toast('已切换为 ' + cfg.label + '：' + cfg.threads + ' 线程 / ' + cfg.states.length + ' 状态。');
+  }
+}
+
+/* ============================================================
+   3. 样机 UI 渲染
+   ============================================================ */
+let selectedModule = 'ina226';
+function selectModule(id){
+  if(!MODULE_INFO[id]) return;
+  selectedModule = id;
+  $$('#benchSvg .module').forEach(g=>g.classList.toggle('is-selected', g.dataset.module === id));
+  renderInspector();
+}
+function getModuleLive(id){
+  const on = ['SOFT_START','RUNNING','WARNING'].includes(sim.state);
+  const inaBad = sim.sensorFail.ina, shtBad = sim.sensorFail.sht;
+  switch(id){
+    case 'power': return 'USB 5 V 输入<br>当前母线 ' + (inaBad ? '--' : sim.Vf.toFixed(2) + ' V') + '<br>负载开关：' + (on ? '导通' : '关断');
+    case 'ina226': return 'V ' + (inaBad ? '--' : sim.Vf.toFixed(2) + ' V') + ' · I ' + (inaBad ? '--' : sim.If.toFixed(2) + ' A') + '<br>P ' + (inaBad ? '--' : sim.Pf.toFixed(2) + ' W') + '<br>I2C 0x40：' + (inaBad ? '无应答' : '正常');
+    case 'fuse': return '2 A 硬件兜底<br>当前 ' + (inaBad ? '--' : sim.If.toFixed(2) + ' A') + '<br>' + (sim.If > 1.5 ? '超过 1.5 A 设计边界' : '未达到动作边界');
+    case 'load': return '设定 ' + sim.loadI.toFixed(2) + ' A<br>风扇 ' + (on ? '转动' : '停止') + ' · LED ' + (on ? '点亮' : '熄灭') + '<br>热状态 ' + (shtBad ? '--' : sim.Tf.toFixed(1) + ' °C');
+    case 'sht30': return 'T ' + (shtBad ? '--' : sim.Tf.toFixed(1) + ' °C') + ' · 温升 ' + (shtBad ? '--' : sim.dTdt.toFixed(1) + ' °C/min') + '<br>I2C 0x44：' + (shtBad ? '无应答 · 计时中' : '正常');
+    case 'mosfet': return 'PWM ' + (sim.state === 'SOFT_START' ? Math.round(clamp((sim.time - sim.phaseStart) / Math.max(0.05, cfg.softStart), 0, 1) * 100) + '%' : (on ? '100%' : '0%')) + '<br>' + (on ? '导通' : '关断') + ' · 低侧开关';
+    case 'mcu': return sim.state + ' · ' + STATE_CN[sim.state] + '<br>' + mode + ' · ' + cfg.threads + ' 线程 / ' + cfg.states.length + ' 状态';
+    case 'hmi': return 'OLED 0x3C<br>K1 设置 / K2 复位·启动<br>蜂鸣器：' + (sim.state === 'WARNING' ? '间歇提示' : (sim.state === 'TRIPPED' ? '故障提示' : '静默'));
+    default: return '';
+  }
+}
+function renderInspector(){
+  const info = MODULE_INFO[selectedModule];
+  const box = $('#moduleInspector');
+  if(!info || !box) return;
+  box.innerHTML = '<div class="inspector-head"><b>' + info.title + '</b><span>' + info.tag + '</span></div>' +
+    '<div class="inspector-body"><p>' + info.body + '</p><div class="inspector-live" id="inspectorLive">' + (sim ? getModuleLive(selectedModule) : '') + '</div></div>';
+}
+
+function updateUI(){
+  if(!sim) return;
+  const inaBad = sim.sensorFail.ina, shtBad = sim.sensorFail.sht;
+  const active = ['SOFT_START','RUNNING','WARNING'].includes(sim.state);
+  const vTxt = inaBad ? '--' : sim.Vf.toFixed(2);
+  const iTxt = inaBad ? '--' : sim.If.toFixed(2);
+  const pTxt = inaBad ? '--' : sim.Pf.toFixed(2);
+  const tTxt = shtBad ? '--' : sim.Tf.toFixed(1);
+  $('#valV').textContent = vTxt;
+  $('#valI').textContent = iTxt;
+  $('#valP').textContent = pTxt;
+  $('#valT').textContent = tTxt;
+  $('#fillV').style.width = clamp((inaBad ? 0 : sim.Vf) / 6 * 100, 0, 100) + '%';
+  $('#fillI').style.width = clamp((inaBad ? 0 : sim.If) / 2 * 100, 0, 100) + '%';
+  $('#fillP').style.width = clamp((inaBad ? 0 : sim.Pf) / 7.5 * 100, 0, 100) + '%';
+  $('#fillT').style.width = clamp((shtBad ? 0 : sim.Tf) / 80 * 100, 0, 100) + '%';
+  const pWarn = !inaBad && sim.Pf > cfg.pWarn;
+  const pFault = !inaBad && sim.Pf > cfg.pTrip;
+  const tWarn = !shtBad && sim.Tf > cfg.tWarn;
+  const tFault = !shtBad && sim.Tf > cfg.tTrip;
+  $('#roP').classList.toggle('is-warning', pWarn && !pFault && sim.state !== 'TRIPPED');
+  $('#roP').classList.toggle('is-fault', pFault || sim.state === 'TRIPPED');
+  $('#roT').classList.toggle('is-warning', tWarn && !tFault && sim.state !== 'TRIPPED');
+  $('#roT').classList.toggle('is-fault', tFault || sim.state === 'TRIPPED');
+
+  // bench SVG
+  benchSvg.dataset.state = sim.state;
+  liveDot.classList.toggle('is-warn', sim.state === 'WARNING');
+  liveDot.classList.toggle('is-trip', sim.state === 'TRIPPED');
+  $('#simClock').textContent = formatTime(sim.time);
+  $('#oledL1').textContent = inaBad ? 'V --   I --' : sim.Vf.toFixed(2) + 'V ' + sim.If.toFixed(2) + 'A';
+  $('#oledL2').textContent = shtBad ? 'P ' + (inaBad ? '--' : sim.Pf.toFixed(1)) + 'W  T --' : 'P ' + (inaBad ? '--' : sim.Pf.toFixed(1)) + 'W  ' + sim.Tf.toFixed(1) + 'C';
+  $('#oledState').textContent = sim.state;
+  $('#svgInaRead').textContent = inaBad ? '-- V · -- A' : sim.Vf.toFixed(2) + ' V · ' + sim.If.toFixed(2) + ' A';
+  $('#svgTempRead').textContent = shtBad ? '-- °C' : sim.Tf.toFixed(1) + '°C';
+  $('#svgPowerRead').textContent = inaBad ? '-- W' : sim.Pf.toFixed(2) + ' W';
+  $('#svgMcuState').textContent = sim.state;
+  const fan = $('#fanBlades');
+  if(fan) fan.style.animationDuration = clamp(2.2 - sim.loadI * 1.5, 0.45, 2.6) + 's';
+  const heat = $('#heatGlow');
+  if(heat) heat.style.opacity = String(clamp((sim.Tf - 32) / 28, 0, 0.95));
+  const ring = $('#faultRing');
+  if(ring){
+    const pos = RING_POS[sim.tripModule] || RING_POS.load;
+    ring.setAttribute('cx', pos[0]); ring.setAttribute('cy', pos[1]);
+    if(sim.state === 'TRIPPED'){
+      ring.style.opacity = '1';
+      ring.style.animation = 'pulseRing 1.2s ease-in-out infinite';
+    } else {
+      ring.style.opacity = '0';
+      ring.style.animation = 'none';
+    }
+  }
+
+  // status
+  const badge = $('#stateBadge');
+  badge.textContent = sim.state;
+  badge.dataset.state = sim.state;
+  $('#stateCn').textContent = STATE_CN[sim.state] || '';
+  let detail = '';
+  switch(sim.state){
+    case 'INIT': detail = '上电初始化：时钟、I2C、USART、GPIO/PWM 与 OLED；负载保持关闭。'; break;
+    case 'SELF_TEST': detail = '检查 INA226 / SHT30 是否应答，读取一次零点并显示自检结果。'; break;
+    case 'IDLE': detail = '自检通过 / 复位完成：负载关闭，等待按键或上位机启动。'; break;
+    case 'SOFT_START': detail = 'PWM 在 200 ms 内从 0 斜坡到 100%；启动屏蔽 ' + Math.round(cfg.startupMask * 1000) + ' ms。'; break;
+    case 'RUNNING': {
+      let extra = '';
+      if(mode === 'D4-Pro' && sim.invAccum > 0) extra = ' 反时限累积 ' + sim.invAccum.toFixed(1) + ' / ' + sim.invLimit.toFixed(0) + ' s。';
+      detail = '负载供电中，100 ms 周期采样；' + (mode === 'D4-Lite' ? '固定阈值 OR 判断。' : '连续确认 3 次后动作。') + extra;
+      break;
+    }
+    case 'WARNING': detail = '预警原因：' + (sim.warnReasons.length ? sim.warnReasons.join(' / ') : '接近阈值') + '。负载继续供电，蜂鸣器间歇提示；继续超限将进入跳闸。'; break;
+    case 'TRIPPED': detail = '故障：' + (sim.tripLabel || '保护动作') + '。负载已切断并闭锁；复位需无传感器故障且 ' + (mode === 'D4-Lite' ? 'T < ' + cfg.resetTemp + ' °C' : 'T ≤ ' + cfg.resetTemp + ' °C') + '（当前 ' + (shtBad ? '--' : sim.Tf.toFixed(1) + ' °C') + '）。'; break;
+    case 'COOLDOWN': detail = '复位命令已接受：检查温度回差与传感器状态，负载保持关闭。'; break;
+  }
+  $('#stateDetail').textContent = detail;
+  const proBox = $('#proReadback');
+  if(mode === 'D4-Pro'){
+    proBox.hidden = false;
+    const v = $('#vloadVal');
+    v.textContent = sim.vload.toFixed(2) + ' V' + (sim.state === 'TRIPPED' && sim.vload > 1 ? ' · 异常' : (sim.state === 'TRIPPED' ? ' · 已关断' : ' · 负载侧'));
+    v.style.color = sim.state === 'TRIPPED' && sim.vload > 1 ? '#F29385' : 'var(--signal-soft)';
+  } else {
+    proBox.hidden = true;
+  }
+  $('#stateHint').textContent = STATE_HINT[sim.state] || '';
+  syncCurrentState();
+
+  // buttons
+  const startBtn = $('#startStopBtn');
+  if(active){ startBtn.textContent = '停止负载'; startBtn.disabled = false; }
+  else if(sim.state === 'IDLE'){ startBtn.textContent = '启动负载'; startBtn.disabled = false; }
+  else { startBtn.textContent = sim.state === 'TRIPPED' ? '已闭锁' : (sim.state === 'COOLDOWN' ? '冷却确认中' : '等待状态'); startBtn.disabled = true; }
+  $('#ambOut').textContent = sim.ambient.toFixed(0) + ' °C';
+
+  // selected module inspector live
+  const live = $('#inspectorLive');
+  if(live) live.innerHTML = getModuleLive(selectedModule);
+  renderEventsIfNeeded();
+}
+let lastEventRenderKey = '';
+function renderEventsIfNeeded(){ /* events are rendered on addEvent; no-op to keep updateUI light */ }
+
+/* ============================================================
+   4. 波形 Canvas
+   ============================================================ */
+const canvas = $('#waveCanvas');
+const ctx = canvas.getContext('2d');
+let canvasDpr = 1;
+function resizeCanvas(){
+  if(!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if(rect.width < 20) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvasDpr = dpr;
+  const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
+  if(canvas.width !== w || canvas.height !== h){
+    canvas.width = w; canvas.height = h;
+  }
+}
+function drawWave(){
+  if(!canvas || !ctx || !sim) return;
+  const rect = canvas.getBoundingClientRect();
+  if(rect.width < 20 || rect.height < 20) return;
+  resizeCanvas();
+  const W = rect.width, H = rect.height;
+  ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const bg = '#081613';
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const L = 44, R = 44, T = 16, B = 30;
+  const pw = W - L - R, ph = H - T - B;
+  const t1 = Math.max(10, sim.time);
+  const t0 = Math.max(0, t1 - 60);
+  const span = Math.max(1, t1 - t0);
+  const pMax = 8;
+  const tMin = 20, tMax = 80;
+  const xOf = t => L + clamp((t - t0) / span, 0, 1) * pw;
+  const yP = p => T + (1 - clamp(p / pMax, 0, 1)) * ph;
+  const yT = t => T + (1 - clamp((t - tMin) / (tMax - tMin), 0, 1)) * ph;
+
+  // plot grid
+  ctx.font = '10px "Cascadia Code", Consolas, monospace';
+  ctx.lineWidth = 1;
+  for(let i=0;i<=4;i++){
+    const y = T + ph * i / 4;
+    ctx.strokeStyle = 'rgba(247,242,232,.08)';
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W-R, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(226,131,76,.7)';
+    ctx.textAlign = 'right'; ctx.fillText((pMax * (4-i) / 4).toFixed(0), L-7, y+3);
+    ctx.fillStyle = 'rgba(247,242,232,.46)';
+    ctx.textAlign = 'left'; ctx.fillText((tMax - (tMax-tMin) * (4-i) / 4).toFixed(0), W-R+7, y+3);
+  }
+  // x labels
+  ctx.fillStyle = 'rgba(247,242,232,.36)'; ctx.textAlign = 'center';
+  for(let i=0;i<=4;i++){
+    const t = t0 + span * i / 4;
+    ctx.fillText((span <= 20 ? Math.round(t * 10) / 10 : Math.round(t)) + 's', L + pw * i / 4, H - 9);
+  }
+
+  // thresholds
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]);
+  ctx.strokeStyle = 'rgba(226,131,76,.34)';
+  ctx.beginPath(); ctx.moveTo(L, yP(cfg.pWarn)); ctx.lineTo(W-R, yP(cfg.pWarn)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(226,83,36,.7)';
+  ctx.beginPath(); ctx.moveTo(L, yP(cfg.pTrip)); ctx.lineTo(W-R, yP(cfg.pTrip)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(247,242,232,.26)';
+  ctx.beginPath(); ctx.moveTo(L, yT(cfg.tWarn)); ctx.lineTo(W-R, yT(cfg.tWarn)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,109,96,.62)';
+  ctx.beginPath(); ctx.moveTo(L, yT(cfg.tTrip)); ctx.lineTo(W-R, yT(cfg.tTrip)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // small threshold labels
+  ctx.font = '9px "Cascadia Code", Consolas, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(243,181,158,.8)'; ctx.fillText('P warn', L+4, yP(cfg.pWarn)-3);
+  ctx.fillStyle = 'rgba(240,109,96,.82)'; ctx.fillText('P trip', L+4, yP(cfg.pTrip)-3);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(247,242,232,.46)'; ctx.fillText('T warn', W-R-4, yT(cfg.tWarn)-3);
+  ctx.fillStyle = 'rgba(240,109,96,.76)'; ctx.fillText('T trip', W-R-4, yT(cfg.tTrip)-3);
+
+  const pts = sim.wave.filter(p=>p.t >= t0-0.2 && p.t <= t1+0.01);
+  if(pts.length > 1){
+    // power fill
+    ctx.beginPath();
+    ctx.moveTo(xOf(pts[0].t), yP(pts[0].P));
+    for(let i=1;i<pts.length;i++){
+      const px = xOf(pts[i].t), py = yP(pts[i].P);
+      const lx = xOf(pts[i-1].t), ly = yP(pts[i-1].P);
+      ctx.bezierCurveTo((lx+px)/2, ly, (lx+px)/2, py, px, py);
+    }
+    ctx.lineTo(xOf(pts[pts.length-1].t), T+ph); ctx.lineTo(xOf(pts[0].t), T+ph); ctx.closePath();
+    const grad = ctx.createLinearGradient(0, T, 0, T+ph);
+    grad.addColorStop(0, 'rgba(226,83,36,.22)'); grad.addColorStop(1, 'rgba(226,83,36,0)');
+    ctx.fillStyle = grad; ctx.fill();
+    // power line
+    ctx.beginPath();
+    ctx.moveTo(xOf(pts[0].t), yP(pts[0].P));
+    for(let i=1;i<pts.length;i++){
+      const px = xOf(pts[i].t), py = yP(pts[i].P);
+      const lx = xOf(pts[i-1].t), ly = yP(pts[i-1].P);
+      ctx.bezierCurveTo((lx+px)/2, ly, (lx+px)/2, py, px, py);
+    }
+    ctx.strokeStyle = '#E25324'; ctx.lineWidth = 1.9; ctx.lineJoin = 'round'; ctx.stroke();
+    // temp line
+    ctx.beginPath();
+    ctx.moveTo(xOf(pts[0].t), yT(pts[0].T));
+    for(let i=1;i<pts.length;i++){
+      const px = xOf(pts[i].t), py = yT(pts[i].T);
+      const lx = xOf(pts[i-1].t), ly = yT(pts[i-1].T);
+      ctx.bezierCurveTo((lx+px)/2, ly, (lx+px)/2, py, px, py);
+    }
+    ctx.strokeStyle = '#E7E0D1'; ctx.lineWidth = 1.6; ctx.stroke();
+    // last dots
+    const last = pts[pts.length-1];
+    ctx.fillStyle = '#E25324'; ctx.beginPath(); ctx.arc(xOf(last.t), yP(last.P), 3.2, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#E7E0D1'; ctx.beginPath(); ctx.arc(xOf(last.t), yT(last.T), 3.2, 0, Math.PI*2); ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(247,242,232,.36)'; ctx.font = '12px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('运行仿真以采集 P / T 趋势', L + pw/2, T + ph/2);
+  }
+
+  // state band
+  const bandY = H - 15;
+  if(pts.length > 1){
+    for(let i=1;i<pts.length;i++){
+      const st = pts[i].state;
+      if(st === 'TRIPPED') ctx.fillStyle = 'rgba(240,109,96,.8)';
+      else if(st === 'WARNING') ctx.fillStyle = 'rgba(226,83,36,.62)';
+      else if(st === 'RUNNING' || st === 'SOFT_START') ctx.fillStyle = 'rgba(99,185,165,.48)';
+      else ctx.fillStyle = 'rgba(247,242,232,.14)';
+      const x1 = xOf(pts[i-1].t), x2 = xOf(pts[i].t);
+      ctx.fillRect(x1, bandY, Math.max(1, x2-x1), 2);
+    }
+  }
+}
+
+/* ============================================================
+   5. 交互绑定
+   ============================================================ */
+function bindDemoEvents(){
+  // modules
+  $$('#benchSvg .module').forEach(g=>{
+    const activate = ()=>selectModule(g.dataset.module);
+    g.addEventListener('click', activate);
+    g.addEventListener('keydown', e=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(); }
+    });
+  });
+  // modes
+  $$('.mode-switch button').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.mode !== mode) switchMode(b.dataset.mode, false); }));
+
+  // presets
+  $$('#presetRow .chip').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      if(!sim) return;
+      sim.loadI = Number(b.dataset.preset);
+      scenario.heatExtra = 0;
+      $('#loadIRange').value = sim.loadI;
+      $('#loadIOut').textContent = sim.loadI.toFixed(2) + ' A';
+      $$('#presetRow .chip').forEach(x=>x.classList.toggle('is-active', x === b));
+    });
+  });
+  $('#loadIRange').addEventListener('input', e=>{
+    if(!sim) return;
+    sim.loadI = Number(e.target.value);
+    $('#loadIOut').textContent = sim.loadI.toFixed(2) + ' A';
+    $$('#presetRow .chip').forEach(x=>x.classList.toggle('is-active', Math.abs(Number(x.dataset.preset) - sim.loadI) < 0.005));
+  });
+  $('#ambRange').addEventListener('input', e=>{
+    if(!sim) return;
+    sim.ambient = Number(e.target.value);
+    $('#ambOut').textContent = sim.ambient.toFixed(0) + ' °C';
+  });
+  // speed
+  $$('#speedSeg button').forEach(b=>b.addEventListener('click', ()=>setSpeed(Number(b.dataset.speed), false)));
+
+  // start / stop
+  $('#startStopBtn').addEventListener('click', ()=>{
+    if(!sim) return;
+    if(sim.state === 'IDLE'){ startLoad(); }
+    else if(['SOFT_START','RUNNING','WARNING'].includes(sim.state)){ stopLoad(); }
+    else {
+      toast(sim.state === 'TRIPPED' ? '负载已切断并闭锁；请先排除故障并冷却，再按“手动复位”。' : '当前状态为 ' + sim.state + '，请稍候。');
+    }
+  });
+  $('#resetBtn').addEventListener('click', tryReset);
+  $('#pauseBtn').addEventListener('click', ()=>{
+    paused = !paused;
+    syncPauseButton();
+  });
+  $('#restartBtn').addEventListener('click', ()=>{
+    if(!sim) return;
+    runScenario('normal');
+    toast('已重置为正常启动场景（1×）。');
+  });
+
+  // scenario chips + reset action
+  $('#scenarioRow').addEventListener('click', e=>{
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.dataset.scenario){ runScenario(b.dataset.scenario); return; }
+    if(b.dataset.action === 'try-reset'){ tryReset(); }
+  });
+
+  // sync from chapter 6/8/5
+  $$('[data-sync-scenario]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const sec = b.closest('section');
+      returnChapter = sec && sec.dataset.slide ? sec.dataset.slide : currentSlide;
+      $('#returnFromDemo').hidden = false;
+      goTo('4');
+      setTimeout(()=>{ runScenario(b.dataset.syncScenario); }, presenting ? 80 : 520);
+    });
+  });
+  $$('[data-sync-action="try-reset"]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const sec = b.closest('section');
+      returnChapter = sec && sec.dataset.slide ? sec.dataset.slide : currentSlide;
+      $('#returnFromDemo').hidden = false;
+      goTo('4');
+      setTimeout(()=>{ tryReset(); }, presenting ? 80 : 520);
+    });
+  });
+  $('#returnFromDemo').addEventListener('click', ()=>{
+    if(!returnChapter) return;
+    const target = returnChapter;
+    returnChapter = null;
+    $('#returnFromDemo').hidden = true;
+    goTo(target);
+  });
+
+  // module quick focus buttons (hardware chapter)
+  $$('[data-module-focus]').forEach(b=>{
+    b.addEventListener('click', e=>{
+      const id = b.dataset.moduleFocus;
+      if(!id) return;
+      if(b.dataset.go) return; // global go handler handles it
+      e.preventDefault();
+      selectModule(id);
+      goTo('4');
+    });
+  });
+}
+
+/* ============================================================
+   6. 主循环与启动
+   ============================================================ */
+let lastTs = null, lastUiTs = 0, rafId = null;
+function frame(ts){
+  rafId = requestAnimationFrame(frame);
+  if(document.hidden){ lastTs = ts; return; }
+  if(lastTs === null) lastTs = ts;
+  const dtReal = Math.min(0.08, Math.max(0, (ts - lastTs) / 1000));
+  lastTs = ts;
+  if(paused || !sim) return;
+  const dtSim = dtReal * speed;
+  let remaining = dtSim;
+  let guard = 0;
+  while(remaining > 0.0001 && guard++ < 140 && sim){
+    const step = Math.min(0.05, remaining);
+    sim.time += step;
+    applyPhysics(step);
+    processPending();
+    while(sim.time + 1e-9 >= nextSample){
+      updateFilters();
+      evaluateSample();
+      nextSample += 0.1;
+    }
+    remaining -= step;
+  }
+  if(ts - lastUiTs > 80){
+    lastUiTs = ts;
+    updateUI();
+    drawWave();
+  }
+}
+
+function boot(){
+  bindDemoEvents();
+  updateStateTrack();
+  updateThresholdLabels();
+  syncControls();
+  renderInspector();
+  selectModule('ina226');
+  switchMode('D4+', true);
+  updateActiveOnScroll();
+  lastTs = null;
+  rafId = requestAnimationFrame(frame);
+}
+window.addEventListener('resize', ()=>requestAnimationFrame(()=>{ resizeCanvas(); drawWave(); }));
+document.addEventListener('visibilitychange', ()=>{ lastTs = null; });
+
+boot();
+})();
+</script>
+</main>
+</body>
+</html>
