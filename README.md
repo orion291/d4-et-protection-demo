@@ -124,7 +124,12 @@
 
 ### 线上验证
 
-部署完成后将在此补充：Pages URL 的 HTTP 状态、页面标题与关键文案、控制台无脚本错误、计划书 PDF 可访问。
+2026-12-26 使用无头 Edge 访问 <https://orion291.github.io/d4-et-protection-demo/> 完成验证：
+
+- 页面与资源：首页返回 `200`（`text/html; charset=utf-8`，180,489 字节）；`assets/hero-bench.jpg`、`assets/desk-load.jpg` 返回 `200` 且加载完成；`assets/d4-plan.pdf` 返回 `200`（`application/pdf`，1,248,527 字节，文件头 `%PDF-`）；`README.md` 与 `DESIGN.md` 均可访问。
+- 内容检查：标题为“D4+｜5 V 低压直流负载电热联测与分级保护 · 组会汇报”；10 章 `ch1`–`ch10` 齐全；`2027-01-22`、`2027-02-05`、`2027-03-11 20:00`、`11 周`、`D4-Lite`、`D4-Pro`、“交互演示模型”与“重庆”调研文案均存在；两张氛围图 `naturalWidth` 分别为 1800 / 1400。
+- 布局与错误：桌面 1440×900 `scrollWidth = 1440`；移动 390×844 `scrollWidth = 390`；控制台错误与资源加载失败共 0 条。
+- 在线交互：点击“过载预警→跳闸”后约 2.3 s 仿真时间进入 `TRIPPED`，提示“故障：过功率 · P > 5.0 W”，事件日志完整记录预警 → 切断并闭锁。
 
 ---
 
